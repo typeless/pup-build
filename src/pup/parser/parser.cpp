@@ -9,6 +9,7 @@
 #include "pup/core/string_id.hpp"
 #include "pup/core/string_pool.hpp"
 #include "pup/core/vec.hpp"
+#include "pup/mem/bump_alloc.hpp"
 #include "pup/parser/ast.hpp"
 #include "pup/parser/lexer.hpp"
 
@@ -25,6 +26,8 @@
 #include <variant>
 
 namespace pup::parser {
+
+static_assert(sizeof(Statement) < mem::SPILL_BYTES);
 
 namespace {
 

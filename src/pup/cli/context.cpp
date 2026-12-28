@@ -26,6 +26,7 @@
 #include "pup/graph/scanners/clang_cl.hpp"
 #include "pup/graph/scanners/gcc.hpp"
 #include "pup/index/reader.hpp"
+#include "pup/mem/bump_alloc.hpp"
 #include "pup/parser/ast.hpp"
 #include "pup/parser/config.hpp"
 #include "pup/parser/ignore.hpp"
@@ -795,6 +796,7 @@ struct BuildContext::Impl {
 BuildContext::BuildContext()
     : impl_(std::make_unique<Impl>())
 {
+    static_assert(sizeof(Impl) < mem::SPILL_BYTES);
 }
 
 BuildContext::~BuildContext() = default;

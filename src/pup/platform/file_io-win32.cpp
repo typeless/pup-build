@@ -6,6 +6,7 @@
 #include "pup/core/path.hpp"
 #include "pup/core/stable_vec.hpp"
 #include "pup/core/string_pool.hpp"
+#include "pup/mem/bump_alloc.hpp"
 #include "pup/platform/file_io.hpp"
 
 #include <algorithm>
@@ -220,6 +221,7 @@ auto MappedFile::is_open() const -> bool
 auto MappedFile::open(std::string_view path) -> Result<MappedFile>
 {
     auto file = MappedFile {};
+    static_assert(sizeof(Impl) < mem::SPILL_BYTES);
     file.impl_ = std::make_unique<Impl>();
     auto wpath = to_wide(path);
 
