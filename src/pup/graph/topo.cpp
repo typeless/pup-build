@@ -10,7 +10,6 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <stack>
 #include <utility>
 
 namespace pup::graph {
@@ -119,13 +118,13 @@ auto has_path(Graph const& graph, NodeId source, NodeId target) -> bool
     }
 
     auto visited = NodeIdMap32 {};
-    auto stack = std::stack<NodeId> {};
+    auto stack = Vec<NodeId> {};
 
-    stack.push(source);
+    stack.push_back(source);
 
     while (!stack.empty()) {
-        auto u = NodeId { stack.top() };
-        stack.pop();
+        auto u = NodeId { stack.back() };
+        stack.pop_back();
 
         if (u == target) {
             return true;
@@ -139,7 +138,7 @@ auto has_path(Graph const& graph, NodeId source, NodeId target) -> bool
 
         for (auto v : get_outputs(graph, u)) {
             if (!visited.contains(v)) {
-                stack.push(v);
+                stack.push_back(v);
             }
         }
     }

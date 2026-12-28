@@ -11,6 +11,7 @@
 #include "pup/core/path.hpp"
 #include "pup/core/platform.hpp"
 #include "pup/core/result.hpp"
+#include "pup/core/stable_vec.hpp"
 #include "pup/core/string_id.hpp"
 #include "pup/core/string_pool.hpp"
 #include "pup/core/types.hpp"
@@ -28,7 +29,6 @@
 #include <cstdint>
 #include <cstdlib>
 #include <memory>
-#include <queue>
 #include <string_view>
 #include <utility>
 
@@ -393,25 +393,22 @@ auto has_cycle(
 ) -> bool
 {
     auto remaining = Vec<std::size_t> { in_degree };
-    auto ready = std::queue<std::size_t> {};
+    auto ready = Vec<std::size_t> {};
+    ready.reserve(remaining.size());
     for (auto i = std::size_t { 0 }; i < remaining.size(); ++i) {
         if (remaining[i] == 0) {
-            ready.push(i);
+            ready.push_back(i);
         }
     }
 
-    auto reached = std::size_t { 0 };
-    while (!ready.empty()) {
-        auto i = ready.front();
-        ready.pop();
-        ++reached;
-        for (auto dep_idx : dependents[i]) {
+    for (auto reached = std::size_t { 0 }; reached < ready.size(); ++reached) {
+        for (auto dep_idx : dependents[ready[reached]]) {
             if (--remaining[dep_idx] == 0) {
-                ready.push(dep_idx);
+                ready.push_back(dep_idx);
             }
         }
     }
-    return reached < in_degree.size();
+    return ready.size() < in_degree.size();
 }
 
 struct JobSlot {
@@ -799,18 +796,22 @@ auto Scheduler::execute_parallel(
         return {};
     }
 
-    auto ready_queue = std::queue<std::size_t> {};
+    auto ready = Vec<std::size_t> {};
+    ready.reserve(jobs.size());
+    auto next_ready = std::size_t { 0 };
     for (auto i = std::size_t { 0 }; i < jobs.size(); ++i) {
         if (in_degree[i] == 0) {
-            ready_queue.push(i);
+            ready.push_back(i);
         }
     }
 
     // Job slots -- one per concurrent child process.
-    // JobSlot is non-copyable/non-movable (Buf), so allocate via new[].
+    // JobSlot is non-copyable/non-movable (Buf), so the slots live in a StableVec.
     auto max_jobs = std::min(impl_->options.jobs, jobs.size());
-    auto slots_storage = std::unique_ptr<JobSlot[]>(new JobSlot[max_jobs]); // NOLINT
-    auto* slots = slots_storage.get();
+    auto slots = StableVec<JobSlot>::with_capacity(max_jobs);
+    slots.resize(max_jobs);
+    auto pfds = Vec<pup::platform::PollableFd> {};
+    pfds.reserve(max_jobs * 2);
 
     auto running = std::size_t { 0 };
     auto finished_count = std::size_t { 0 };
@@ -824,21 +825,21 @@ auto Scheduler::execute_parallel(
     auto const may_launch = [&]() -> bool { return !failed || impl_->options.keep_going; };
 
     while (finished_count < jobs.size()) {
-        // 1. Launch: fill empty slots from ready_queue
+        // 1. Launch: fill empty slots from the ready jobs
         for (auto s = std::size_t { 0 }; s < max_jobs && may_launch(); ++s) {
             auto& slot = slots[s];
-            if (slot.active() || ready_queue.empty()) {
+            if (slot.active() || next_ready == ready.size()) {
                 continue;
             }
 
-            auto job_idx = ready_queue.front();
+            auto job_idx = ready[next_ready];
             auto const& job = jobs[job_idx];
 
             auto prepared = prepare_job_launch(job, env_cache, base_env, impl_->options, source_root_sv, output_root_sv, output_root_prefix);
 
             if (impl_->options.dry_run) {
                 // Dry run: don't fork, just report success
-                ready_queue.pop();
+                ++next_ready;
 
                 if (impl_->on_start) {
                     impl_->on_start(job);
@@ -859,7 +860,7 @@ auto Scheduler::execute_parallel(
 
                 for (auto dep_idx : dependents[job_idx]) {
                     if (--in_degree[dep_idx] == 0) {
-                        ready_queue.push(dep_idx);
+                        ready.push_back(dep_idx);
                     }
                 }
 
@@ -871,7 +872,7 @@ auto Scheduler::execute_parallel(
 
             if (!launch_job(slot, job, job_idx, prepared.working_dir, prepared.env_ids, false)) {
                 // Fork failed -- treat as job failure
-                ready_queue.pop();
+                ++next_ready;
 
                 if (impl_->on_start) {
                     impl_->on_start(job);
@@ -897,7 +898,7 @@ auto Scheduler::execute_parallel(
                 continue;
             }
 
-            ready_queue.pop();
+            ++next_ready;
             ++running;
 
             if (impl_->on_start) {
@@ -907,13 +908,12 @@ auto Scheduler::execute_parallel(
 
         // If nothing is running and queue is empty, we're done
         // (remaining jobs are blocked by failed dependencies)
-        if (running == 0 && (ready_queue.empty() || !may_launch())) {
+        if (running == 0 && (next_ready == ready.size() || !may_launch())) {
             break;
         }
 
         // 2. Build pollable FD array from active slots
-        auto pfds = Vec<pup::platform::PollableFd> {};
-        pfds.reserve(running * 2);
+        pfds.clear();
 
         for (auto i = std::size_t { 0 }; i < max_jobs; ++i) {
             if (!slots[i].active()) {
@@ -1071,7 +1071,7 @@ auto Scheduler::execute_parallel(
                 ++impl_->stats.completed_jobs;
                 for (auto dep_idx : dependents[job_idx]) {
                     if (--in_degree[dep_idx] == 0) {
-                        ready_queue.push(dep_idx);
+                        ready.push_back(dep_idx);
                     }
                 }
             } else {

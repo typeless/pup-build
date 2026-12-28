@@ -177,3 +177,18 @@ TEST_CASE("StableVec iteration", "[stable_vec]")
         REQUIRE(expected == 1000);
     }
 }
+
+TEST_CASE("A stable vector made for a count holds more than the default reservation", "[stable_vec]")
+{
+    struct Large {
+        Large() { }
+        unsigned char bytes[std::size_t { 400 } << 20];
+    };
+    auto vec = pup::StableVec<Large>::with_capacity(3);
+
+    vec.resize(3);
+
+    vec[2].bytes[0] = 7;
+    REQUIRE(vec.size() == 3);
+    REQUIRE(vec[2].bytes[0] == 7);
+}

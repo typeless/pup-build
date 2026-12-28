@@ -5,6 +5,7 @@
 
 #include "pup/mem/region.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <utility>
 
@@ -17,6 +18,13 @@ template<typename T>
 class StableVec final {
 public:
     StableVec() = default;
+
+    static auto with_capacity(std::size_t capacity) -> StableVec
+    {
+        auto result = StableVec {};
+        result.region_ = mem::Region { std::max(mem::Region::DEFAULT_RESERVE, capacity * sizeof(T)) };
+        return result;
+    }
 
     ~StableVec()
     {
