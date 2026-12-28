@@ -187,32 +187,6 @@ auto Index::file_id_of(FileEntry const& entry) const -> NodeId
     return file_id(static_cast<std::size_t>(&entry - files_.data()));
 }
 
-auto Index::lookup_edges(NodeIdArenaIndex const& index, NodeId id) const
-    -> Vec<EdgeEntry const*>
-{
-    auto s = index.get_slice(id);
-    if (s.length == 0) {
-        return {};
-    }
-    auto span = edge_arena_.slice(s);
-    auto result = Vec<EdgeEntry const*> {};
-    result.reserve(span.size());
-    for (auto idx : span) {
-        result.push_back(&edges_[idx]);
-    }
-    return result;
-}
-
-auto Index::edges_from(NodeId id) const -> Vec<EdgeEntry const*>
-{
-    return lookup_edges(edges_from_index_, id);
-}
-
-auto Index::edges_to(NodeId id) const -> Vec<EdgeEntry const*>
-{
-    return lookup_edges(edges_to_index_, id);
-}
-
 auto Index::build_edge_indices() -> void
 {
     edge_arena_.clear();
