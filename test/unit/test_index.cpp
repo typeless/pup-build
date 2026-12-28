@@ -2528,3 +2528,24 @@ TEST_CASE("Serializing graph edges relocates no index edge list", "[index]")
     auto const cmd_id = pup::node_id::make_command(cmd_remap.get(cmd->id()));
     REQUIRE(index.edges_to(cmd_id).size() == 40);
 }
+
+TEST_CASE("An edge query takes no heap", "[index]")
+{
+    auto index = Index {};
+    for (auto to = NodeId { 1 }; to <= 37; ++to) {
+        index.edges().push_back(EdgeEntry { .from = 7, .to = to + 100 });
+    }
+    index.build_edge_indices();
+    auto const before = pup::mem::bump_allocated_bytes();
+
+    auto const from = index.edges_from(7);
+    auto const to = index.edges_to(120);
+
+    auto const after = pup::mem::bump_allocated_bytes();
+    REQUIRE(from.size() == 37);
+    REQUIRE(from[36]->to == 137);
+    REQUIRE(to.size() == 1);
+    REQUIRE(to[0]->from == 7);
+    REQUIRE(index.edges_from(8).empty());
+    REQUIRE(after == before);
+}

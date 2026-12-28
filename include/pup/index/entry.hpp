@@ -12,7 +12,10 @@
 #include "pup/core/types.hpp"
 #include "pup/core/vec.hpp"
 
+#include <cstdint>
 #include <optional>
+#include <ranges>
+#include <span>
 #include <string_view>
 
 namespace pup::index {
@@ -105,6 +108,15 @@ struct EdgeEntry {
 
 /// Complete in-memory index
 class Index final {
+private:
+    [[nodiscard]]
+    auto lookup_edges(NodeIdArenaIndex const& index, NodeId id) const
+    {
+        auto const positions = edge_arena_.slice(index.get_slice(id));
+        return std::span { positions.data, positions.length }
+        | std::views::transform([this](std::uint32_t position) -> EdgeEntry const* { return &edges_[position]; });
+    }
+
 public:
     Index() = default;
 
@@ -193,11 +205,17 @@ public:
 
     /// Get edges from a node (O(1) after build_edge_indices)
     [[nodiscard]]
-    auto edges_from(NodeId id) const -> Vec<EdgeEntry const*>;
+    auto edges_from(NodeId id) const
+    {
+        return lookup_edges(edges_from_index_, id);
+    }
 
     /// Get edges to a node (O(1) after build_edge_indices)
     [[nodiscard]]
-    auto edges_to(NodeId id) const -> Vec<EdgeEntry const*>;
+    auto edges_to(NodeId id) const
+    {
+        return lookup_edges(edges_to_index_, id);
+    }
 
     /// Build edge indices for O(1) lookup (call after loading all edges)
     auto build_edge_indices() -> void;
@@ -255,10 +273,6 @@ private:
     NodeIdArenaIndex edges_to_index_;
 
     std::int64_t save_time_ns_ = 0;
-
-    [[nodiscard]]
-    auto lookup_edges(NodeIdArenaIndex const& index, NodeId id) const
-        -> Vec<EdgeEntry const*>;
 };
 
 /// An index's file table keyed by path, ordered by interning handle.
