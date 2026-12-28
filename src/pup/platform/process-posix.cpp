@@ -471,8 +471,13 @@ auto poll_fds(PollableFd* fds, std::size_t count, int timeout_ms) -> int
 
     // Build poll array on stack for typical sizes, heap for large
     constexpr auto stack_limit = std::size_t { 64 };
-    sys::PollFd stack_buf[stack_limit];                                     // NOLINT(modernize-avoid-c-arrays)
-    auto* pfds = count <= stack_limit ? stack_buf : new sys::PollFd[count]; // NOLINT
+    sys::PollFd stack_buf[stack_limit]; // NOLINT(modernize-avoid-c-arrays)
+    static auto spill = Vec<sys::PollFd> {};
+    auto* pfds = stack_buf;
+    if (count > stack_limit) {
+        spill.resize(count);
+        pfds = spill.data();
+    }
 
     for (auto i = std::size_t { 0 }; i < count; ++i) {
         pfds[i].fd = static_cast<int>(fds[i].fd);
@@ -491,10 +496,6 @@ auto poll_fds(PollableFd* fds, std::size_t count, int timeout_ms) -> int
                 fds[i].fd = -1; // mark not ready
             }
         }
-    }
-
-    if (count > stack_limit) {
-        delete[] pfds; // NOLINT
     }
 
     return result;

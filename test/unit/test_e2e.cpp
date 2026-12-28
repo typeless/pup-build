@@ -19608,3 +19608,39 @@ SCENARIO("PUP_BUMP_STATS reports the bump totals at exit", "[e2e][bump]")
         }
     }
 }
+
+SCENARIO("Heap use does not grow with the output of parallel commands", "[e2e][shell][bump]")
+{
+    GIVEN("forty commands that run at once and print a line at a time")
+    {
+        auto env = EnvGuard { "PUP_BUMP_STATS", "1" };
+        auto net_after_printing = [](int lines) -> long {
+            auto f = E2EFixture { "simple_c" };
+            f.write_file("job.sh", "i=0\nwhile [ $i -lt " + std::to_string(lines) + " ]; do echo x; sleep 0.02; i=$((i+1)); done\ntouch $1\n");
+            auto rules = std::string {};
+            for (auto i = 0; i < 40; ++i) {
+                rules += ": |> sh job.sh %o |> out" + std::to_string(i) + "\n";
+            }
+            f.write_file("Tupfile", rules);
+            REQUIRE(f.init().success());
+            auto const result = f.build({ "-j40" });
+            INFO(result.stderr_output);
+            REQUIRE(result.success());
+            auto const net = result.stderr_output.find(" net ");
+            REQUIRE(net != std::string::npos);
+            return std::stol(result.stderr_output.substr(net + 5));
+        };
+
+        WHEN("the commands print ten times as many lines")
+        {
+            auto const few = net_after_printing(4);
+            auto const many = net_after_printing(40);
+
+            THEN("putup holds no more heap at exit")
+            {
+                INFO("few: " << few << ", many: " << many);
+                REQUIRE(many < few + 65536);
+            }
+        }
+    }
+}
