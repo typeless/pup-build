@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+import re
+import subprocess
+import sys
+
+HEAP_CALLERS = {
+    "include/pup/core/function.hpp",
+    "include/pup/core/vec.hpp",
+    "include/pup/mem/bump_alloc.hpp",
+    "src/pup/core/new_delete.cpp",
+    "src/pup/core/sorted_id_vec.cpp",
+    "src/pup/core/throw_stubs.cpp",
+    "src/pup/mem/bump_alloc.cpp",
+}
+
+POOL_CALLERS = {
+    "include/pup/graph/dag.hpp",
+    "include/pup/mem/bump_alloc.hpp",
+    "src/pup/mem/bump_alloc.cpp",
+    "src/pup/mem/region.cpp",
+}
+
+UNIQUE_POINTEES = {
+    "DepScanner",
+    "Impl",
+    "Statement",
+    "parser::Statement",
+    "ClangClScanner",
+    "GccScanner",
+}
+
+STANDARD_OWNERS = (
+    "any|basic_string|deque|pmr|to_string|wstring|forward_list|function|list|map|multimap|multiset|priority_queue|queue|set|shared_ptr"
+    "|stack|string|unordered_map|unordered_multimap|unordered_multiset|unordered_set|vector|weak_ptr"
+    "|make_shared|make_unique_for_overwrite|malloc|calloc|realloc"
+)
+
+LITERAL = re.compile(r'\b\d[\w.]*(?:\'\w+)+|R"(\w*)\(.*?\)\1"|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'|//[^\n]*|/\*.*?\*/', re.DOTALL)
+UNIQUE = re.compile(r"\b(?:unique_ptr|make_unique|default_delete)\s*<\s*([\w:]+(?:\s*\[\s*\])?)")
+MADE = re.compile(r"\bmake_unique\s*<\s*([\w:]+)")
+PLACEMENT = r"\s*\((?!\s*std::nothrow)(?:[^()]|\([^()]*\))*\)\s*[A-Za-z_:]"
+
+WIDE_STRING_FILES = {
+    "src/pup/core/hash.cpp",
+    "src/pup/platform/file_io-win32.cpp",
+    "src/pup/platform/process-win32.cpp",
+}
+
+RULES = [
+    (
+        "only a container or operator new takes storage from the shared stack",
+        re.compile(r"\bbump_(?:alloc|try_extend|try_pop)\b"),
+        lambda path, match: path in HEAP_CALLERS,
+    ),
+    (
+        "only mem and the command store take a tile from the process pool",
+        re.compile(r"\bprocess_pool\b"),
+        lambda path, match: path in POOL_CALLERS,
+    ),
+    (
+        "a new expression that is not a placement new",
+        re.compile(r"(?<!operator )\bnew\b(?!" + PLACEMENT + ")"),
+        lambda path, match: False,
+    ),
+    (
+        "a direct call to operator new or the C allocator",
+        re.compile(r"::\s*operator new\b|(?<![\w:.>])(?:malloc|calloc|realloc)\s*\("),
+        lambda path, match: False,
+    ),
+    (
+        "a delete expression",
+        re.compile(r"(?<!operator )(?<!= )\bdelete\b"),
+        lambda path, match: False,
+    ),
+    (
+        "unique_ptr of a type that is not listed as incomplete, erased or recursive",
+        UNIQUE,
+        lambda path, match: match.group(1) in UNIQUE_POINTEES,
+    ),
+    (
+        "an owning standard container",
+        re.compile(r"\bstd::(?:" + STANDARD_OWNERS + r")\b(?!_)"),
+        lambda path, match: match.group(0) == "std::wstring" and path in WIDE_STRING_FILES,
+    ),
+]
+
+
+def is_bounded(code, type_name):
+    return re.search(r"static_assert\(sizeof\(" + re.escape(type_name) + r"\) < mem::SPILL_BYTES\)", code) is not None
+
+
+def tracked_sources():
+    out = subprocess.run(
+        ["git", "ls-files", "include/pup", "src/pup", "include/tiled", "src/tiled"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    return [path for path in out.splitlines() if path.endswith((".hpp", ".cpp"))]
+
+
+def blank(match):
+    return re.sub(r"[^\n]", " ", match.group(0))
+
+
+def violations(paths):
+    for path in paths:
+        with open(path, encoding="utf-8") as source:
+            code = LITERAL.sub(blank, source.read())
+        code = re.sub(r"^[ \t]*#[ \t]*(?:include|error)\b.*$", "", code, flags=re.MULTILINE)
+        for match in MADE.finditer(code):
+            if not is_bounded(code, match.group(1)):
+                line = code.count("\n", 0, match.start()) + 1
+                yield f"{path}:{line}: {match.group(0)}: no static_assert in this file keeps the type below the spill limit"
+        for name, pattern, allowed in RULES:
+            for match in pattern.finditer(code):
+                if not allowed(path, match):
+                    line = code.count("\n", 0, match.start()) + 1
+                    yield f"{path}:{line}: {match.group(0)}: {name}"
+
+
+def main():
+    found = list(violations(tracked_sources()))
+    for line in found:
+        print(line)
+    if found:
+        print(f"placement: {len(found)} site(s) outside the memory placement model", file=sys.stderr)
+        return 1
+    print("placement: ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

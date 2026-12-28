@@ -33,7 +33,8 @@ make format       # Format with clang-format
 make bootstrap    # Regenerate the committed bootstrap-*.sh scripts
 make spec-check   # Verify spec/requirements against the test suite
 make layers       # Check that each layer includes only the layers below it
-make check        # Full CI: format-check + layers + spec-check + test
+make placement    # Check that each allocation site follows the memory placement model
+make check        # Full CI: format-check + layers + placement + spec-check + test
 make clean        # Clean build artifacts
 make distclean    # Full reset: remove build/
 ```

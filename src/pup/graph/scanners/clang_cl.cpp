@@ -9,6 +9,7 @@
 #include "pup/core/string_pool.hpp"
 #include "pup/core/vec.hpp"
 #include "pup/graph/scanners/dep_words.hpp"
+#include "pup/mem/bump_alloc.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -311,6 +312,7 @@ auto clang_cl_flag_tables() -> FlagTables
 
 auto make_clang_cl_scanner() -> std::unique_ptr<DepScanner>
 {
+    static_assert(sizeof(ClangClScanner) < mem::SPILL_BYTES);
     return std::make_unique<ClangClScanner>();
 }
 

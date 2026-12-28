@@ -8,6 +8,7 @@
 #include "pup/core/path.hpp"
 #include "pup/core/string_pool.hpp"
 #include "pup/graph/scanners/dep_words.hpp"
+#include "pup/mem/bump_alloc.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -300,6 +301,7 @@ auto gcc_flag_tables() -> FlagTables
 
 auto make_gcc_scanner() -> std::unique_ptr<DepScanner>
 {
+    static_assert(sizeof(GccScanner) < mem::SPILL_BYTES);
     return std::make_unique<GccScanner>();
 }
 

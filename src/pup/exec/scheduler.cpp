@@ -18,6 +18,7 @@
 #include "pup/core/vec.hpp"
 #include "pup/graph/dag.hpp"
 #include "pup/graph/topo.hpp"
+#include "pup/mem/bump_alloc.hpp"
 #include "pup/parser/depfile.hpp"
 #include "pup/platform/env.hpp"
 #include "pup/platform/file_io.hpp"
@@ -534,6 +535,7 @@ struct Scheduler::Impl {
 Scheduler::Scheduler(SchedulerOptions options)
     : impl_(std::make_unique<Impl>())
 {
+    static_assert(sizeof(Impl) < mem::SPILL_BYTES);
     impl_->options = std::move(options);
     if (impl_->options.jobs == 0) {
         impl_->options.jobs = pup::cpu_count();

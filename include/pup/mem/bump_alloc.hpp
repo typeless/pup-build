@@ -11,6 +11,8 @@ class Pool;
 
 namespace pup::mem {
 
+inline constexpr auto SPILL_BYTES = std::size_t { 1 } << 14;
+
 // Process-wide bump allocator backing the global operator new and the
 // growable containers. There is no free list — the region dies with the
 // process (batch lifetime) and operator delete is a no-op — but the top

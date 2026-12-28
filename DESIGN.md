@@ -267,12 +267,14 @@ r.shrink(0);                  // releases the whole reservation; the next ensure
 
 Because the base never moves, both integer handles and raw pointers into a Region survive
 growth. (Both memory-corruption incidents in the project's history were
-stored-pointer-across-`vector`-growth bugs; this class is now unrepresentable.)
+stored-pointer-across-`vector`-growth bugs.) A `Vec` moves its elements when it grows out of
+place, so a pointer into a `Vec` does not survive growth. Which mechanism a declaration uses is
+decided by [memory-placement.md](docs/design/memory-placement.md); `make placement` checks it.
 
 ### Bump region (`operator new`)
 
-`operator new` allocates from a single process-wide bump region (probes a 4 GiB reservation
-and halves until the OS accepts). It has obstack semantics: `bump_try_extend` grows the
+`operator new` allocates from a single process-wide bump region at the address that
+`memory_layout` declares. A request of 16 KiB or more takes a pool tile instead. It has obstack semantics: `bump_try_extend` grows the
 *top* allocation in place, `bump_try_pop` reclaims the top allocation LIFO. Every `delete`
 is a no-op — there is no free list. `Vec<T>` and the other growable primitives lean on the
 extend/pop fast paths; churn that is not top-of-stack stays resident until process exit,
