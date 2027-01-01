@@ -6,9 +6,13 @@
 #include "pup/mem/region.hpp"
 #include "tiled/platform.hpp"
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <random>
 #include <utility>
+#include <vector>
 
 using pup::mem::Region;
 
@@ -167,4 +171,35 @@ TEST_CASE("Region memory lies in the pool node outside the heap tile", "[region]
     auto const base = pup::mem::memory_layout.base;
     REQUIRE(address >= base + (std::uint64_t { 1 } << pup::mem::memory_layout.heap_log2));
     REQUIRE(address - base < (std::uint64_t { 1 } << pup::mem::memory_layout.pool_log2));
+}
+
+TEST_CASE("Region keeps its bytes over random growth, shrinking and moves", "[region]")
+{
+    auto rng = std::mt19937 { 20270101 };
+    auto region = Region {};
+    auto model = std::vector<std::byte> {};
+
+    for (auto step = 0; step < 600; ++step) {
+        auto const bytes = std::size_t { rng() % (std::size_t { 1 } << 18) };
+        auto const choice = rng() % 8;
+        if (choice <= 3) {
+            region.ensure(bytes);
+            auto const held = model.size();
+            if (bytes > held) {
+                model.resize(bytes, static_cast<std::byte>(rng()));
+                std::memcpy(static_cast<std::byte*>(region.data()) + held, model.data() + held, bytes - held);
+            }
+        } else if (choice == 7) {
+            auto moved = Region { std::move(region) };
+            REQUIRE(region.data() == nullptr);
+            REQUIRE(region.committed() == 0);
+            region = std::move(moved);
+        } else {
+            auto const keep = choice == 6 ? 0 : std::min(bytes, model.size());
+            region.shrink(keep);
+            model.resize(keep);
+        }
+        REQUIRE(region.committed() >= model.size());
+        REQUIRE((model.empty() || std::memcmp(region.data(), model.data(), model.size()) == 0));
+    }
 }

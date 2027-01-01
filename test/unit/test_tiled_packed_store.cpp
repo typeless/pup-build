@@ -95,6 +95,16 @@ auto build(Store& store, Expected const& record) -> Store::RecordId
     return std::move(pairs).close();
 }
 
+template<typename E>
+auto elements_of(tiled::PackedSequence<E> const& sequence) -> std::vector<E>
+{
+    auto elements = std::vector<E> {};
+    for (auto element : sequence) {
+        elements.push_back(element);
+    }
+    return elements;
+}
+
 template<typename Builder, typename Element>
 concept Pushes = requires(Builder b, Element e) { b.push(e); };
 
@@ -249,4 +259,67 @@ TEST_CASE("A packed store stays where its open builders point", "[tiled][packed]
     REQUIRE_FALSE(std::is_move_constructible_v<Store>);
     REQUIRE_FALSE(std::is_copy_constructible_v<Store>);
     REQUIRE_FALSE(std::is_move_assignable_v<Store>);
+}
+
+TEST_CASE("A record may fill its store to the last byte", "[tiled][packed]")
+{
+    using Words = tiled::PackedStore<std::uint32_t, std::uint64_t>;
+    auto store = Words { packed_space.pool(), STORE_LOG2 };
+    auto const first = store.open(1).close();
+    auto const words = ((std::uint64_t { 1 } << STORE_LOG2) - 16) / sizeof(std::uint64_t);
+
+    auto builder = store.open(2);
+    for (auto i = std::uint64_t { 0 }; i < words; ++i) {
+        builder.push(i);
+    }
+    auto const filled = store.view(std::move(builder).close());
+
+    REQUIRE(store.view(first).head() == 1);
+    REQUIRE(filled.sequence<0>().size() == words);
+    REQUIRE(filled.sequence<0>()[words - 1] == words - 1);
+}
+
+TEST_CASE("A sequence starts on claimed memory when its count does not fit the claim", "[tiled][packed]")
+{
+    constexpr auto CLAIM = std::uint32_t { 1 } << 16;
+    constexpr auto IDS = (CLAIM - sizeof(Head) - sizeof(std::uint32_t)) / sizeof(std::uint32_t);
+    auto store = fresh_store();
+    auto record = Expected { .head = { 1, 2, 3 }, .ids = std::vector<std::uint32_t>(IDS, 7), .pairs = std::vector<Pair>(3, Pair { 4, 5, 6 }) };
+
+    auto const view = store.view(build(store, record));
+
+    REQUIRE(view.sequence<0>().size() == IDS);
+    REQUIRE(view.sequence<1>().size() == 3);
+    REQUIRE(view.sequence<1>()[2] == Pair { 4, 5, 6 });
+}
+
+TEST_CASE("Finished records survive nested and dropped builds", "[tiled][packed]")
+{
+    auto rng = std::mt19937 { 20270101 };
+    auto store = fresh_store();
+    auto expected = std::vector<Expected> {};
+    auto ids = std::vector<Store::RecordId> {};
+
+    for (auto round = 0; round < 400; ++round) {
+        auto const record = random_record(rng);
+        if (rng() % 3 == 0) {
+            auto under = store.open(record.head);
+            under.push(1);
+            {
+                auto over = store.open(record.head);
+                over.push(2);
+            }
+            REQUIRE(under.intact());
+            under.push(3);
+        }
+        ids.push_back(build(store, record));
+        expected.push_back(record);
+    }
+
+    for (auto i = std::size_t { 0 }; i < ids.size(); ++i) {
+        auto const view = store.view(ids[i]);
+        REQUIRE(view.head() == expected[i].head);
+        REQUIRE(elements_of(view.sequence<0>()) == expected[i].ids);
+        REQUIRE(elements_of(view.sequence<1>()) == expected[i].pairs);
+    }
 }

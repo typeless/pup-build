@@ -133,3 +133,15 @@ TEST_CASE("a Vec on top of the heap moves to its own tile before it reaches the 
 
     REQUIRE(in_pool_tile(v.data()));
 }
+
+TEST_CASE("a spilled allocation resizes in place only within its own tile", "[bump]")
+{
+    auto const mib = std::size_t { 1 } << 20;
+    auto* const p = pup::mem::bump_alloc(40 * mib, 16);
+
+    REQUIRE(pup::mem::bump_try_extend(p, 40 * mib, 64 * mib));
+    REQUIRE(pup::mem::bump_try_extend(p, 64 * mib, 33 * mib));
+    REQUIRE_FALSE(pup::mem::bump_try_extend(p, 33 * mib, 65 * mib));
+    REQUIRE_FALSE(pup::mem::bump_try_extend(p, 33 * mib, 32 * mib));
+    pup::mem::bump_try_pop(p, 33 * mib);
+}
