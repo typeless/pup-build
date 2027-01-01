@@ -18,6 +18,24 @@ jobs:
       - name: Check memory placement
         run: make placement
 
+  tiled-standalone:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            flags: -fsanitize=address,undefined -fno-sanitize-recover=all
+          - os: macos-latest
+            flags: -fsanitize=address,undefined -fno-sanitize-recover=all
+          - os: windows-latest
+            flags: -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and run
+        shell: bash
+        run: .github/scripts/tiled-standalone ${{ matrix.flags }}
+
   build-linux:
     needs: format-check
     runs-on: ubuntu-24.04

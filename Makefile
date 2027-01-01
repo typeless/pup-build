@@ -40,7 +40,7 @@ GCOVR_FLAGS := --root . --filter 'src/' --filter 'include/pup/' --filter 'includ
 	--exclude-throw-branches --exclude-unreachable-branches \
 	--gcov-executable '$(GCOV)'
 
-.PHONY: all build configure test coverage install compdb tidy tidy-fix iwyu format format-check layers placement spec-check check clean distclean bootstrap bootstrap-scripts
+.PHONY: all build configure test coverage install compdb tidy tidy-fix iwyu format format-check layers placement tiled-standalone spec-check check clean distclean bootstrap bootstrap-scripts
 
 # pup parallelizes internally; make -j here only races targets sharing $(BUILD_DIR).
 .NOTPARALLEL:
@@ -164,6 +164,9 @@ layers:
 
 placement:
 	@python3 .github/scripts/placement
+
+tiled-standalone:
+	@.github/scripts/tiled-standalone -fsanitize=address,undefined -fno-sanitize-recover=all
 
 check: format-check layers placement spec-check test
 	@echo "All checks passed."

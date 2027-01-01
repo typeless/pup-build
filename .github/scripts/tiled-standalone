@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+out=${TILED_OUT:-build/tiled-standalone}
+cxx=${CXX:-clang++}
+mkdir -p "$out"
+
+sources=(third_party/catch_amalgamated.cpp test/standalone/tiled_host.cpp src/tiled/*.cpp)
+for test in test/unit/test_tiled_*.cpp; do
+    grep -q 'e2e_fixture.hpp' "$test" || sources+=("$test")
+done
+
+objects=()
+compiles=()
+for source in "${sources[@]}"; do
+    object="$out/$(basename "$source" .cpp).o"
+    objects+=("$object")
+    "$cxx" -std=c++20 -O1 -g -w -Iinclude -Ithird_party "$@" -c "$source" -o "$object" &
+    compiles+=("$!")
+done
+for compile in "${compiles[@]}"; do
+    wait "$compile"
+done
+
+"$cxx" "$@" "${objects[@]}" -o "$out/tiled-test.exe"
+"$out/tiled-test.exe"
