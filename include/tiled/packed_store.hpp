@@ -96,31 +96,6 @@ private:
 
 template<PackedPart Head, PackedPart... Elements>
 requires(sizeof...(Elements) > 0)
-class PackedStore;
-
-class RecordId final {
-public:
-    [[nodiscard]]
-    auto offset() const -> std::uint32_t
-    {
-        return offset_;
-    }
-
-private:
-    template<PackedPart Head, PackedPart... Elements>
-    requires(sizeof...(Elements) > 0)
-    friend class PackedStore;
-
-    explicit RecordId(std::uint32_t offset)
-        : offset_(offset)
-    {
-    }
-
-    std::uint32_t offset_;
-};
-
-template<PackedPart Head, PackedPart... Elements>
-requires(sizeof...(Elements) > 0)
 class PackedStore final {
     using Count = std::uint32_t;
 
@@ -135,6 +110,25 @@ class PackedStore final {
     using Element = std::tuple_element_t<I, std::tuple<Elements...>>;
 
 public:
+    class RecordId final {
+    public:
+        [[nodiscard]]
+        auto offset() const -> std::uint32_t
+        {
+            return offset_;
+        }
+
+    private:
+        friend class PackedStore;
+
+        explicit RecordId(std::uint32_t offset)
+            : offset_(offset)
+        {
+        }
+
+        std::uint32_t offset_;
+    };
+
     template<std::size_t I>
     class Builder final {
     public:
@@ -298,29 +292,34 @@ public:
             }
             return Tile::acquire(pool, bytes_log2);
         }())
-        , base_(static_cast<std::byte*>(stack_.base()))
     {
     }
+
+    PackedStore(PackedStore const&) = delete;
+    auto operator=(PackedStore const&) -> PackedStore& = delete;
+    PackedStore(PackedStore&&) = delete;
+    auto operator=(PackedStore&&) -> PackedStore& = delete;
+    ~PackedStore() = default;
 
     [[nodiscard]]
     auto open(Head const& head) -> Builder<0>
     {
         auto* const at = static_cast<std::byte*>(stack_.push(sizeof(Head) + sizeof(Count), 1));
         std::memcpy(at, &head, sizeof(Head));
-        auto const record = static_cast<std::uint64_t>(at - base_);
+        auto* const base = static_cast<std::byte*>(stack_.base());
+        auto const record = static_cast<std::uint64_t>(at - base);
         auto const slot = record + sizeof(Head);
-        return Builder<0> { stack_, base_, record, slot, slot + sizeof(Count), slot + sizeof(Count) };
+        return Builder<0> { stack_, base, record, slot, slot + sizeof(Count), slot + sizeof(Count) };
     }
 
     [[nodiscard]]
     auto view(RecordId id) const -> View
     {
-        return View { base_ + id.offset() };
+        return View { static_cast<std::byte const*>(stack_.base()) + id.offset() };
     }
 
 private:
     Stack stack_;
-    std::byte* base_;
 };
 
 } // namespace tiled

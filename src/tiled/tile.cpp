@@ -35,7 +35,7 @@ Tile::Tile(Pool* pool, std::uint64_t offset, std::uint8_t size_log2)
 
 Tile::Tile(Tile&& other) noexcept
     : pool_(std::exchange(other.pool_, nullptr))
-    , base_(other.base_)
+    , base_(std::exchange(other.base_, nullptr))
     , size_log2_(other.size_log2_)
 {
 }

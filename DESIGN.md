@@ -661,7 +661,7 @@ namespace node_id {
 struct Graph {
     StableVec<FileNode> files;            // Files, directories, groups
     CommandStore commands;                // One packed record per command, on its own 2^30 tile
-    Vec<std::optional<tiled::RecordId>> command_slots;  // Indexed by command index n; empty while open or after a dropped build
+    Vec<std::optional<CommandStore::RecordId>> command_slots;  // Indexed by command index n; empty while open or after a dropped build
     StableVec<ConditionNode> conditions;  // Conditional guards
     Vec<Edge> edges;                      // Central edge storage
 

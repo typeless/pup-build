@@ -32,25 +32,18 @@ auto collect_file_ids(Graph const& graph) -> std::vector<FileId>
     return ids;
 }
 
-auto generate_linear_graph(std::size_t n) -> BuildGraph
+auto add_linear_graph(Graph& graph, std::size_t n) -> void
 {
-    auto bs = make_build_graph();
-    auto& graph = bs.graph;
     for (auto i = std::size_t { 0 }; i < n; ++i) {
         char buf[64];
         snprintf(buf, sizeof(buf), "file_%zu.c", i);
         (void)add_file_node(graph, FileNode { .type = NodeType::File,
             .name = pup::global_pool().intern(buf) });
     }
-    return bs;
 }
 
-auto generate_order_only_graph(
-    std::size_t n_commands
-) -> std::pair<BuildGraph, pup::NodeId>
+auto add_order_only_graph(Graph& graph, std::size_t n_commands) -> pup::NodeId
 {
-    auto bs = make_build_graph();
-    auto& graph = bs.graph;
     auto header = add_file_node(graph, FileNode { .type = NodeType::File, .name = pup::global_pool().intern("common.h") });
 
     for (auto i = std::size_t { 0 }; i < n_commands; ++i) {
@@ -59,14 +52,11 @@ auto generate_order_only_graph(
         auto cmd = pup::test::add_command(graph, pup::test::Command { .instruction = pup::test::instruction(buf) });
         (void)add_edge(graph, header->id(), cmd->id(), LinkType::OrderOnly);
     }
-    return { std::move(bs), header->id() };
+    return header->id();
 }
 
-auto generate_wide_graph_with_order_only(std::size_t width, std::size_t depth) -> BuildGraph
+auto add_wide_graph_with_order_only(Graph& graph, std::size_t width, std::size_t depth) -> void
 {
-    auto bs = make_build_graph();
-    auto& graph = bs.graph;
-
     // Create a shared order-only dependency
     auto shared_result = add_file_node(graph, FileNode { .name = pup::global_pool().intern("shared.h") });
     auto shared = *shared_result;
@@ -90,7 +80,6 @@ auto generate_wide_graph_with_order_only(std::size_t width, std::size_t depth) -
             prev = node.id();
         }
     }
-    return bs;
 }
 
 } // namespace
@@ -104,7 +93,8 @@ TEST_CASE("Benchmark: get_node lookup scaling", "[.benchmark][graph]")
 {
     BENCHMARK_ADVANCED("1k nodes - all lookups")(Catch::Benchmark::Chronometer meter)
     {
-        auto bs = generate_linear_graph(1000);
+        auto bs = make_build_graph();
+        add_linear_graph(bs.graph, 1000);
         auto ids = collect_file_ids(bs.graph);
         meter.measure([&] {
             auto sum = std::size_t { 0 };
@@ -117,7 +107,8 @@ TEST_CASE("Benchmark: get_node lookup scaling", "[.benchmark][graph]")
 
     BENCHMARK_ADVANCED("10k nodes - all lookups")(Catch::Benchmark::Chronometer meter)
     {
-        auto bs = generate_linear_graph(10000);
+        auto bs = make_build_graph();
+        add_linear_graph(bs.graph, 10000);
         auto ids = collect_file_ids(bs.graph);
         meter.measure([&] {
             auto sum = std::size_t { 0 };
@@ -130,7 +121,8 @@ TEST_CASE("Benchmark: get_node lookup scaling", "[.benchmark][graph]")
 
     BENCHMARK_ADVANCED("20k nodes - all lookups")(Catch::Benchmark::Chronometer meter)
     {
-        auto bs = generate_linear_graph(20000);
+        auto bs = make_build_graph();
+        add_linear_graph(bs.graph, 20000);
         auto ids = collect_file_ids(bs.graph);
         meter.measure([&] {
             auto sum = std::size_t { 0 };
@@ -150,7 +142,8 @@ TEST_CASE("Benchmark: order-only dependent lookup", "[.benchmark][graph]")
 {
     BENCHMARK_ADVANCED("100 commands")(Catch::Benchmark::Chronometer meter)
     {
-        auto [bs, header_id] = generate_order_only_graph(100);
+        auto bs = make_build_graph();
+        auto header_id = add_order_only_graph(bs.graph, 100);
         meter.measure([&] {
             return get_order_only_dependents(bs.graph, header_id);
         });
@@ -158,7 +151,8 @@ TEST_CASE("Benchmark: order-only dependent lookup", "[.benchmark][graph]")
 
     BENCHMARK_ADVANCED("1k commands")(Catch::Benchmark::Chronometer meter)
     {
-        auto [bs, header_id] = generate_order_only_graph(1000);
+        auto bs = make_build_graph();
+        auto header_id = add_order_only_graph(bs.graph, 1000);
         meter.measure([&] {
             return get_order_only_dependents(bs.graph, header_id);
         });
@@ -166,7 +160,8 @@ TEST_CASE("Benchmark: order-only dependent lookup", "[.benchmark][graph]")
 
     BENCHMARK_ADVANCED("10k commands")(Catch::Benchmark::Chronometer meter)
     {
-        auto [bs, header_id] = generate_order_only_graph(10000);
+        auto bs = make_build_graph();
+        auto header_id = add_order_only_graph(bs.graph, 10000);
         meter.measure([&] {
             return get_order_only_dependents(bs.graph, header_id);
         });
@@ -181,7 +176,8 @@ TEST_CASE("Benchmark: topo sort with order-only edges", "[.benchmark][graph]")
 {
     BENCHMARK_ADVANCED("10 wide × 10 deep")(Catch::Benchmark::Chronometer meter)
     {
-        auto bs = generate_wide_graph_with_order_only(10, 10);
+        auto bs = make_build_graph();
+        add_wide_graph_with_order_only(bs.graph, 10, 10);
         meter.measure([&] {
             return topological_sort(bs.graph);
         });
@@ -189,7 +185,8 @@ TEST_CASE("Benchmark: topo sort with order-only edges", "[.benchmark][graph]")
 
     BENCHMARK_ADVANCED("50 wide × 10 deep")(Catch::Benchmark::Chronometer meter)
     {
-        auto bs = generate_wide_graph_with_order_only(50, 10);
+        auto bs = make_build_graph();
+        add_wide_graph_with_order_only(bs.graph, 50, 10);
         meter.measure([&] {
             return topological_sort(bs.graph);
         });
@@ -197,7 +194,8 @@ TEST_CASE("Benchmark: topo sort with order-only edges", "[.benchmark][graph]")
 
     BENCHMARK_ADVANCED("100 wide × 10 deep")(Catch::Benchmark::Chronometer meter)
     {
-        auto bs = generate_wide_graph_with_order_only(100, 10);
+        auto bs = make_build_graph();
+        add_wide_graph_with_order_only(bs.graph, 100, 10);
         meter.measure([&] {
             return topological_sort(bs.graph);
         });
@@ -205,7 +203,8 @@ TEST_CASE("Benchmark: topo sort with order-only edges", "[.benchmark][graph]")
 
     BENCHMARK_ADVANCED("200 wide × 10 deep")(Catch::Benchmark::Chronometer meter)
     {
-        auto bs = generate_wide_graph_with_order_only(200, 10);
+        auto bs = make_build_graph();
+        add_wide_graph_with_order_only(bs.graph, 200, 10);
         meter.measure([&] {
             return topological_sort(bs.graph);
         });

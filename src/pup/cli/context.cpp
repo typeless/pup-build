@@ -41,6 +41,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
+#include <new>
 #include <optional>
 #include <string_view>
 #include <utility>
@@ -1098,7 +1099,7 @@ auto build_context(
 
         auto build_root_name = pool.intern(graph::get_build_root_name(ctx.impl_->graph.graph));
         std::destroy_at(&ctx.impl_->graph);
-        std::construct_at(&ctx.impl_->graph, graph::make_build_graph());
+        new (&ctx.impl_->graph) graph::BuildGraph(graph::make_build_graph());
         if (auto named = graph::set_build_root_name(ctx.impl_->graph, pool.get(build_root_name)); !named) {
             return unexpected<Error>(named.error());
         }

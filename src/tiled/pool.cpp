@@ -35,8 +35,8 @@ Pool::Pool(std::uint8_t* metadata, std::uint64_t base, std::uint8_t pool_log2, s
 Pool::Pool(Pool&& other) noexcept
     : metadata_(std::exchange(other.metadata_, nullptr))
     , base_(other.base_)
-    , pool_log2_(other.pool_log2_)
-    , min_log2_(other.min_log2_)
+    , pool_log2_(std::exchange(other.pool_log2_, 0))
+    , min_log2_(std::exchange(other.min_log2_, 1))
 {
 }
 

@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <utility>
 
 using tiled::Stack;
 using tiled::Tile;
@@ -133,3 +134,23 @@ TEST_CASE("Stack returns its tile when destroyed", "[tiled][stack]")
     auto const again = fresh_stack();
     REQUIRE(again.base() == base);
 }
+
+// NOLINTBEGIN(bugprone-use-after-move)
+
+TEST_CASE("A moved-from Stack reaches no tile", "[tiled][stack]")
+{
+    auto source = fresh_stack();
+    auto* const block = source.push(64, 8);
+    auto const moved = Stack { std::move(source) };
+
+    REQUIRE(moved.base() == block);
+    REQUIRE(moved.top() == 64);
+    REQUIRE(source.base() == nullptr);
+    REQUIRE(source.top() == 0);
+    REQUIRE(source.committed() == 0);
+    REQUIRE(source.reserved() == 0);
+    REQUIRE_FALSE(source.extend_top(block, 64, 128));
+    REQUIRE_FALSE(source.extend_top(source.base(), 0, 1));
+}
+
+// NOLINTEND(bugprone-use-after-move)

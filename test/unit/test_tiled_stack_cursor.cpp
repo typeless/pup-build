@@ -259,3 +259,12 @@ TEST_CASE("StackCursor laws hold over random operation sequences", "[tiled][stac
         }
     }
 }
+
+TEST_CASE("StackCursor refuses an alignment above its reservation", "[tiled][stack]")
+{
+    auto cursor = *StackCursor::make(4 * PAGE, PAGE);
+    REQUIRE(cursor.push(8, 4 * PAGE) == 0);
+    auto empty = *StackCursor::make(4 * PAGE, PAGE);
+    REQUIRE_FALSE(empty.push(8, 8 * PAGE).has_value());
+    REQUIRE(empty.top() == 0);
+}

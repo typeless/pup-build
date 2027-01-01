@@ -14,6 +14,12 @@ class Stack final {
 public:
     explicit Stack(Tile tile);
 
+    Stack(Stack const&) = delete;
+    auto operator=(Stack const&) -> Stack& = delete;
+    Stack(Stack&& other) noexcept;
+    auto operator=(Stack&&) -> Stack& = delete;
+    ~Stack() = default;
+
     [[nodiscard]]
     auto push(std::size_t bytes, std::size_t align) -> void*;
 
@@ -45,7 +51,7 @@ public:
     [[nodiscard]]
     auto reserved() const -> std::size_t
     {
-        return std::size_t { 1 } << tile_.size_log2();
+        return tile_.base() == nullptr ? 0 : std::size_t { 1 } << tile_.size_log2();
     }
 
 private:

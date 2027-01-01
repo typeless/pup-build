@@ -11,6 +11,7 @@
 #include <map>
 #include <random>
 #include <span>
+#include <utility>
 #include <vector>
 
 using tiled::Pool;
@@ -244,4 +245,19 @@ TEST_CASE("Pool agrees with a set of disjoint aligned blocks over random sequenc
             REQUIRE(byte == 0);
         }
     }
+}
+
+TEST_CASE("A moved-from Pool refuses every acquire and release", "[tiled][pool]")
+{
+    auto metadata = std::array<std::uint8_t, Pool::metadata_bytes(POOL_LOG2, MIN_LOG2)> {};
+    auto source = Pool::make(metadata, 0, POOL_LOG2, MIN_LOG2);
+    auto moved = Pool { std::move(*source) };
+    REQUIRE(moved.acquire(MIN_LOG2) == 0);
+
+    for (auto size_log2 = 0; size_log2 <= 255; ++size_log2) {
+        CAPTURE(size_log2);
+        REQUIRE_FALSE(source->acquire(static_cast<std::uint8_t>(size_log2)).has_value());
+        REQUIRE_FALSE(source->release(0, static_cast<std::uint8_t>(size_log2)));
+    }
+    REQUIRE(moved.release(0, MIN_LOG2));
 }
