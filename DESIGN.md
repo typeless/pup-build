@@ -1,4 +1,4 @@
-# Putup Design Document
+# Pup Design Document
 
 A reimplementation of the [Tup build system](https://gittup.org/tup/).
 
@@ -23,7 +23,7 @@ A reimplementation of the [Tup build system](https://gittup.org/tup/).
 
 ## Overview
 
-Putup reimplements tup with these goals:
+Pup reimplements tup with these goals:
 
 - **Compatibility** - Parse existing Tupfiles without modification
 - **Content hashing** - SHA-256 for precise change detection
@@ -34,7 +34,7 @@ Putup reimplements tup with these goals:
 
 ### Runtime Primitives
 
-With libstdc++ eliminated, putup provides its own runtime primitives:
+With libstdc++ eliminated, pup provides its own runtime primitives:
 
 | Primitive | Replaces | Purpose |
 |-----------|----------|---------|
@@ -68,8 +68,8 @@ pup/
 
 Dependencies flow `cli → exec → graph → parser → core → mem`, except that the evaluator reads
 `graph::VarDepTracker`. `mem` (namespace `pup::mem`) includes only its own headers and the
-platform headers `vm`, `env` and `stream`, which include no other putup header; only `mem` and
-the vm backends include `platform/vm.hpp`. `tiled` (the buddy pool, tiles and stacks under `include/tiled`) includes no putup header. `make layers` (`.github/scripts/layers`) checks these
+platform headers `vm`, `env` and `stream`, which include no other pup header; only `mem` and
+the vm backends include `platform/vm.hpp`. `tiled` (the buddy pool, tiles and stacks under `include/tiled`) includes no pup header. `make layers` (`.github/scripts/layers`) checks these
 rules in CI.
 `platform` is the OS-abstraction layer; its file and process backends use the core string and
 buffer types. The `platform/` module isolates OS specifics behind a
@@ -1094,7 +1094,7 @@ rule out about itself (#382).
 file table disposes of every node type explicitly, because the types it declines to mention become
 paths its caller cannot see: `prior_paths` kept sources and generated files and dropped the rest
 through a silent `else`, so a path the record held while producing nothing at it — the answer that
-describes a checked-in file, a foreign input, or a file written where putup had deleted its own
+describes a checked-in file, a foreign input, or a file written where pup had deleted its own
 output — reached no reader, and the guard against overwriting such a file could not fire (#389).
 The projection is now an exhaustive `switch`, so the next node type is a compile error rather than
 another path nobody can see. What the guard then does with the three lists is a behavioural rule
@@ -1129,13 +1129,13 @@ Writing has two steps, split along the seam that makes it atomic:
 2. `write_index(path, index)` hands that buffer to `pup::platform::atomic_write`, which owns the
    temporary file and the rename.
 
-What this buys the reader: the record at `.pup/index` was whole when putup last wrote it, because
+What this buys the reader: the record at `.pup/index` was whole when pup last wrote it, because
 an interrupted write leaves the previous record in place rather than a prefix of the new one. A
 record that fails validation was therefore damaged after it was written, by something other than
-putup's own writer, and the reader is entitled to announce damage instead of suspecting a
+pup's own writer, and the reader is entitled to announce damage instead of suspecting a
 half-finished write of its own. The entitlement is wholeness, not freshness — which whole record
 survives a crash turns on directory-entry durability, which is the filesystem's affair — and it
-covers the files written through `pup::platform::atomic_write`, not putup's outputs generally,
+covers the files written through `pup::platform::atomic_write`, not pup's outputs generally,
 since build outputs are written by user commands under no such regime. A whole record from outside
 the readable version window is not damage either.
 
@@ -1259,7 +1259,7 @@ The algebra is closed under one operation (∩) with four independent operands:
 
 Config exclusion uses the same mechanism as every other constraint: intersect with the complement set (non-config commands) rather than subtracting config commands. There is no `subtract()` operation.
 
-For example, `putup -B build build/putup` intersects the **affected** filter (only changed files) with the **required** filter (only the binary's deps), building exactly the minimal set.
+For example, `pup -B build build/pup` intersects the **affected** filter (only changed files) with the **required** filter (only the binary's deps), building exactly the minimal set.
 
 **Parallel execution algorithm (single-threaded, poll-based):**
 
@@ -1689,7 +1689,7 @@ The `StringPool` uses a custom arena with Robin Hood hashing for O(1) deduplicat
 
 ### Why No FUSE?
 
-Original tup uses FUSE to intercept file access. Putup instead:
+Original tup uses FUSE to intercept file access. Pup instead:
 
 - Computes dependencies from Tupfile declarations
 - Uses content hashing for change detection
@@ -1752,7 +1752,7 @@ positional NodeId, so both compare across builds.
 
 ### Future Work: Constructive Traces (Remote Caching)
 
-In the taxonomy of *Build Systems à la Carte*, putup's index is a **verifying trace**: it
+In the taxonomy of *Build Systems à la Carte*, pup's index is a **verifying trace**: it
 records identity and content hashes, enough to decide what to re-run on this machine, but
 it does not store the outputs themselves, and its node and edge tables are keyed by
 positional NodeIds that only mean anything relative to this parse's creation order. Both
@@ -1768,11 +1768,11 @@ caching becomes a goal.
 
 ### Why Preserve Edges During Ghost→Generated Upgrade?
 
-When a Ghost node is upgraded to Generated (because a rule now declares it as output), putup preserves all existing dependency edges rather than deleting them:
+When a Ghost node is upgraded to Generated (because a rule now declares it as output), pup preserves all existing dependency edges rather than deleting them:
 
 **Tup's approach**: Tup deletes edges when upgrading a ghost, then re-parses dependent Tupfiles to recreate the edges. This works because tup maintains a persistent database and can track which Tupfiles referenced the ghost.
 
-**Putup's approach**: Putup parses all Tupfiles fresh each build. When a consumer references `../producer/file.c` before the producer is parsed:
+**Pup's approach**: Pup parses all Tupfiles fresh each build. When a consumer references `../producer/file.c` before the producer is parsed:
 1. A Ghost node is created with the dependency edge
 2. Later, the producer's rule creates the output, upgrading Ghost→Generated
 3. The edge is already correct—it just needed the ghost to become real
@@ -1879,7 +1879,7 @@ Like tup, pup stores paths as `(parent_dir, basename)` pairs rather than full pa
 
 ### Why No libstdc++?
 
-Putup links with `-nostdlib++` and provides its own runtime primitives:
+Pup links with `-nostdlib++` and provides its own runtime primitives:
 
 - **Binary size** - .text dropped from 1,060 KB to 447 KB (-58%) by eliminating exception handling tables, RTTI, and unused template instantiations
 - **Startup time** - No global constructors from `iostream`, `locale`, or allocator infrastructure

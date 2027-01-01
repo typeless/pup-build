@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "pup/core/token_list.hpp"
 #include "pup/core/types.hpp"

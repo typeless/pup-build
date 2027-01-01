@@ -1,6 +1,6 @@
 # Requirements
 
-One file per area of putup's behaviour, written in EARS and checked against the test suite by
+One file per area of pup's behaviour, written in EARS and checked against the test suite by
 `.github/scripts/spec-check`. This file holds the format and the rules that apply to every
 area; each area file carries only its own subject.
 
@@ -25,7 +25,7 @@ Prose about this area's subject.
 - reference: upstream mechanism not read
 - discharge: test "Scenario: glob expansion orders matches by path, not by interning order"
 
-putup shall order a glob's matches by path rather than by the order the paths were interned.
+pup shall order a glob's matches by path rather than by the order the paths were interned.
 ```
 
 Both header fields are mandatory and must appear before the first group. `required-legs: none`
@@ -71,7 +71,7 @@ Upstream tup is the specification of record.
 |---|---|
 | `tup-conformant` | yes — where upstream does the same |
 | `deliberate-deviation` | yes — why we differ |
-| `putup-only` | no — no upstream counterpart |
+| `pup-only` | no — no upstream counterpart |
 | `unclassified` | yes — why it has not been classified yet |
 
 `unclassified` is a declared debt, not a claim of equivalence. Most requirements are
@@ -89,7 +89,7 @@ reads what it points at — so their accuracy rests entirely on the convention.
 ## Two rules no checker can enforce
 
 **A requirement must name one implementation it forbids.** The checker gates form and gates
-whether a cited test exists; neither measures information. A sentence like "putup shall decide
+whether a cited test exists; neither measures information. A sentence like "pup shall decide
 whether a candidate path matches a glob pattern" passes both and is satisfied by `return
 true`. A requirement's content is the set of behaviours it rules out.
 

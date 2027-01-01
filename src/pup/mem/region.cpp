@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "pup/mem/region.hpp"
 #include "pup/mem/bump_alloc.hpp"

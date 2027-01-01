@@ -38,7 +38,7 @@ build writes — so a current-version record holding a retired bit is an honest 
 that predates the retirement, and judging it by today's vocabulary alone would reject its lineage.
 
 Upstream tup keeps its state in a database and delegates this class of decision to SQLite, so it
-has no counterpart and every requirement here is `putup-only`.
+has no counterpart and every requirement here is `pup-only`.
 
 ---
 
@@ -48,32 +48,32 @@ What a failed validation does to the record.
 
 ### REQ-READ-REJECT-ON-FAILURE
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "An operand count larger than the record makes it unreadable"
 - discharge: test "An operand offset that wraps makes the record unreadable"
 - discharge: test "A name offset that wraps makes the record unreadable"
 
-If a semantics-bearing field's declared position fails its bounds check, then putup shall report the
+If a semantics-bearing field's declared position fails its bounds check, then pup shall report the
 record as unreadable rather than returning an empty value in that field's place.
 
 ### REQ-READ-REJECT-UNKNOWN-VALUE
 
-- conformance: putup-only
-- discharge: test "A record whose entry carries a type this putup cannot name is unreadable"
+- conformance: pup-only
+- discharge: test "A record whose entry carries a type this pup cannot name is unreadable"
 - discharge: test "A record whose entry carries a node type no record ever held is unreadable"
-- discharge: test "A record whose edge carries a link type this putup cannot name is unreadable"
+- discharge: test "A record whose edge carries a link type this pup cannot name is unreadable"
 - discharge: test "A record whose edge carries link type zero is unreadable"
-- discharge: test "A record whose entry carries a flag bit this putup cannot name is unreadable"
-- discharge: test "A record whose command carries a flag bit this putup cannot name is unreadable"
+- discharge: test "A record whose entry carries a flag bit this pup cannot name is unreadable"
+- discharge: test "A record whose command carries a flag bit this pup cannot name is unreadable"
 - discharge: test "A record carrying a flag bit retired since it was written stays readable"
 
 If a recorded entry, edge, or command carries a value no version in the readable window writes in
-that field, then putup shall report the record as unreadable rather than admitting a value no
+that field, then pup shall report the record as unreadable rather than admitting a value no
 observer classifies.
 
 ### REQ-READ-REJECT-SELF-CONTRADICTION
 
-- conformance: putup-only
+- conformance: pup-only
 - reference: upstream keeps classification in a database keyed by directory and name rather than re-deriving it per read, so a record naming one path twice is not a state it can hold; the check has no upstream counterpart
 - discharge: test "A record that classifies one path two ways is unreadable"
 - discharge: test "A record that names one path twice with one type is unreadable"
@@ -81,30 +81,30 @@ observer classifies.
 - discharge: test "Scenario: A source and the out-of-tree output shadowing it are one record clean can read"
 
 If a record names one path in more than one entry, whether classified alike or as more than one of
-source, generated, or produced-by-no-rule, then putup shall report that record as unreadable.
+source, generated, or produced-by-no-rule, then pup shall report that record as unreadable.
 
 ### REQ-READ-EMPTY-IS-A-VALUE
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "An empty recorded string is a value rather than a failure"
 
-While reading a recorded string whose declared length is zero, putup shall return the empty string
+While reading a recorded string whose declared length is zero, pup shall return the empty string
 as the field's value rather than treating it as a failed read.
 
 ### REQ-READ-RECOVERY-SCOPE
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "A corrupt operand record still leaves the recorded paths readable"
 
-Where a record's operand data fails validation, putup shall still recover the paths its file table
+Where a record's operand data fails validation, pup shall still recover the paths its file table
 records, because that read examines the file table alone.
 
 ### REQ-READ-REJECT-FOREIGN-CONTENT
 
-- conformance: putup-only
-- discharge: test "Scenario: A build record that is not putup's own is refused out loud"
+- conformance: pup-only
+- discharge: test "Scenario: A build record that is not pup's own is refused out loud"
 
-If a record's contents do not match the checksum it carries, then putup shall report the record as
+If a record's contents do not match the checksum it carries, then pup shall report the record as
 unreadable rather than reading the sections whose declared positions validated.
 
 ## Group: announcement
@@ -113,12 +113,12 @@ What the build says about a record it could not load.
 
 ### REQ-READ-ANNOUNCE-DAMAGE
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: A damaged record says so instead of rebuilding in silence"
 - discharge: test "Scenario: A record too short to hold a header says so instead of rebuilding in silence"
 - discharge: test "Scenario: A record that cannot be opened is announced without being called damage"
 - discharge: test "Scenario: An index from an unsupported version rebuilds without calling it damage"
 
-If the record a build would load cannot be loaded, then putup shall announce that and shall call it
+If the record a build would load cannot be loaded, then pup shall announce that and shall call it
 damage wherever the record itself is at fault; if its version is merely outside the readable window,
-putup shall neither announce it nor call it damage.
+pup shall neither announce it nor call it damage.

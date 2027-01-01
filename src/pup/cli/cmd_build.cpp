@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "pup/cli/commands.hpp"
 #include "pup/cli/config_commands.hpp"
@@ -1691,7 +1691,7 @@ struct NewCommands {
 
 /// A rule may not produce a file that already exists as a source. Upstream tup rejects it
 /// ("Attempting to insert '<f>' as a generated node when it already exists as a different
-/// type"); putup used to let the generated node win, and in-tree that overwrote the tracked
+/// type"); pup used to let the generated node win, and in-tree that overwrote the tracked
 /// file on disk. The previous index is what tells a source file apart from our own output
 /// sitting in the source tree after an in-tree build -- exactly the distinction tup's node
 /// types carry. Unlike tup this names every collision at once, because the remedy is per file
@@ -1756,7 +1756,7 @@ auto reject_shadowed_sources(
     auto err = pup::Buf {};
     err.append(
         prior.kind == pup::index::PriorPaths::Kind::Lost
-            ? "A previous build's record for this tree cannot be read, so putup cannot tell which of these files that build produced:\n"
+            ? "A previous build's record for this tree cannot be read, so pup cannot tell which of these files that build produced:\n"
             : "Attempting to create files the build does not own:\n"
     );
     for (auto id : shadowed) {
@@ -2127,7 +2127,7 @@ auto build_single_variant(
             "{} object file{} no dependency scan{}\n",
             unscanned.size(),
             unscanned.size() == 1 ? " has" : "s have",
-            opts.verbose ? ":" : "; run 'putup parse' for the list."
+            opts.verbose ? ":" : "; run 'pup parse' for the list."
         );
         if (opts.verbose) {
             for (auto const& d : unscanned) {

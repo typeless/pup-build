@@ -1,4 +1,4 @@
-# Makefile - Wrapper around putup for orchestration tasks
+# Makefile - Wrapper around pup for orchestration tasks
 #
 # Usage:
 #   make              # Configure and build
@@ -11,7 +11,7 @@
 #   make distclean    # Full reset: remove build directory
 
 PREFIX ?= $(HOME)
-PUTUP ?= $(PREFIX)/bin/putup
+PUP ?= $(PREFIX)/bin/pup
 BUILD_DIR := build
 TEST_JOBS ?= 16
 
@@ -42,26 +42,26 @@ GCOVR_FLAGS := --root . --filter 'src/' --filter 'include/pup/' --filter 'includ
 
 .PHONY: all build configure test coverage install compdb tidy tidy-fix iwyu format format-check layers placement spec-check check clean distclean bootstrap bootstrap-scripts
 
-# putup parallelizes internally; make -j here only races targets sharing $(BUILD_DIR).
+# pup parallelizes internally; make -j here only races targets sharing $(BUILD_DIR).
 .NOTPARALLEL:
 
 all: build
 
-# Configure: generate tup.config (putup skips if already up-to-date)
+# Configure: generate tup.config (pup skips if already up-to-date)
 configure:
-	$(PUTUP) configure -B $(BUILD_DIR) $(BUILD_OPTIONS)
+	$(PUP) configure -B $(BUILD_DIR) $(BUILD_OPTIONS)
 
 # Build: configure first, then build
 build: configure
-	$(PUTUP) -B $(BUILD_DIR) $(BUILD_OPTIONS)
+	$(PUP) -B $(BUILD_DIR) $(BUILD_OPTIONS)
 
 # Tests run as graph rules in the test/runner nested project, driven by the
-# freshly built putup (the PATH driver may predate runner syntax). TEST_JOBS
+# freshly built pup (the PATH driver may predate runner syntax). TEST_JOBS
 # exceeds core count deliberately: the E2E shards are subprocess-bound.
 # Force a rerun without changes (e.g. flake check):
-#   ./build/putup --rerun -B build -j16 test/runner/
+#   ./build/pup --rerun -B build -j16 test/runner/
 test: build
-	./$(BUILD_DIR)/putup -B $(BUILD_DIR) -j$(TEST_JOBS) $(BUILD_OPTIONS) test/runner/
+	./$(BUILD_DIR)/pup -B $(BUILD_DIR) -j$(TEST_JOBS) $(BUILD_OPTIONS) test/runner/
 	@cat $(BUILD_DIR)/test/runner/summary.txt
 
 # Coverage: build a gcov-instrumented variant, run the full test suite (with
@@ -71,10 +71,10 @@ test: build
 # a cached "Nothing to do" would leave gcovr nothing to aggregate.
 coverage:
 	@command -v $(GCOVR) >/dev/null 2>&1 || { echo "gcovr not found. Install it with: pipx install gcovr  (or: pip install --user gcovr)"; exit 1; }
-	CONFIG=coverage $(PUTUP) configure -B $(COVERAGE_DIR) $(BUILD_OPTIONS)
-	CONFIG=coverage $(PUTUP) -B $(COVERAGE_DIR) $(BUILD_OPTIONS)
+	CONFIG=coverage $(PUP) configure -B $(COVERAGE_DIR) $(BUILD_OPTIONS)
+	CONFIG=coverage $(PUP) -B $(COVERAGE_DIR) $(BUILD_OPTIONS)
 	find $(COVERAGE_DIR) -name '*.gcda' -delete 2>/dev/null || true
-	./$(COVERAGE_DIR)/putup --rerun -B $(COVERAGE_DIR) -j$(TEST_JOBS) $(BUILD_OPTIONS) test/runner/
+	./$(COVERAGE_DIR)/pup --rerun -B $(COVERAGE_DIR) -j$(TEST_JOBS) $(BUILD_OPTIONS) test/runner/
 	@cat $(COVERAGE_DIR)/test/runner/summary.txt
 	@mkdir -p $(COVERAGE_REPORT)
 	$(GCOVR) $(GCOVR_FLAGS) --print-summary \
@@ -86,30 +86,31 @@ coverage:
 
 install: build
 	@mkdir -p $(PREFIX)/bin
-	install -m 755 $(BUILD_DIR)/putup $(PREFIX)/bin/putup
-	ln -sf putup $(PREFIX)/bin/pup
-	@echo "Installed putup to $(PREFIX)/bin/putup (with pup symlink)"
+	rm -f $(PREFIX)/bin/pup
+	install -m 755 $(BUILD_DIR)/pup $(PREFIX)/bin/pup
+	ln -sf pup $(PREFIX)/bin/putup
+	@echo "Installed pup to $(PREFIX)/bin/pup (with putup symlink)"
 
 bootstrap: build bootstrap-scripts
 
-# Generation needs the putup binary and a configured build dir, not a built one — the CI drift check reuses this without paying for a rebuild.
+# Generation needs the pup binary and a configured build dir, not a built one — the CI drift check reuses this without paying for a rebuild.
 # -D LTO: the bootstrap is a one-shot full build, so it keeps the LTO that the
 # development default drops for incremental-rebuild speed (see 6ce999f10).
 # CONFIG is pinned for both scripts: unset, the config-copy rule renders
 # @(TUP_PLATFORM) of the generating machine into the other platform's script.
 bootstrap-scripts: configure
 	@echo "Regenerating bootstrap scripts..."
-	@CONFIG=linux ./$(BUILD_DIR)/putup configure -B $(BUILD_DIR) > /dev/null
-	@CONFIG=linux ./$(BUILD_DIR)/putup show script -B $(BUILD_DIR) -D LTO > bootstrap-linux.sh
-	@CONFIG=macosx ./$(BUILD_DIR)/putup configure -B $(BUILD_DIR) > /dev/null
-	@CONFIG=macosx ./$(BUILD_DIR)/putup show script -B $(BUILD_DIR) -D LTO > bootstrap-macos.sh
-	@./$(BUILD_DIR)/putup configure -B $(BUILD_DIR) > /dev/null
+	@CONFIG=linux ./$(BUILD_DIR)/pup configure -B $(BUILD_DIR) > /dev/null
+	@CONFIG=linux ./$(BUILD_DIR)/pup show script -B $(BUILD_DIR) -D LTO > bootstrap-linux.sh
+	@CONFIG=macosx ./$(BUILD_DIR)/pup configure -B $(BUILD_DIR) > /dev/null
+	@CONFIG=macosx ./$(BUILD_DIR)/pup show script -B $(BUILD_DIR) -D LTO > bootstrap-macos.sh
+	@./$(BUILD_DIR)/pup configure -B $(BUILD_DIR) > /dev/null
 	@chmod +x bootstrap-linux.sh bootstrap-macos.sh
 	@echo "Regenerated bootstrap-linux.sh and bootstrap-macos.sh (commit them with Tupfile changes)"
 
 compdb: configure
 	@echo "Generating compile_commands.json..."
-	@$(PUTUP) show compdb -B $(BUILD_DIR) > $(COMPDB)
+	@$(PUP) show compdb -B $(BUILD_DIR) > $(COMPDB)
 
 RUN_CLANG_TIDY ?= run-clang-tidy
 
@@ -155,7 +156,7 @@ iwyu: compdb
 spec-check: build
 	@python3 .github/scripts/spec-check \
 		--spec spec/requirements/*.ears.md \
-		--tests $(BUILD_DIR)/test/unit/putup_test \
+		--tests $(BUILD_DIR)/test/unit/pup_test \
 		--gherkin-dir $(BUILD_DIR)/spec
 
 layers:
@@ -168,8 +169,8 @@ check: format-check layers placement spec-check test
 	@echo "All checks passed."
 
 clean:
-	$(PUTUP) clean -B $(BUILD_DIR)
+	$(PUP) clean -B $(BUILD_DIR)
 
 distclean:
-	$(PUTUP) distclean -B $(BUILD_DIR)
+	$(PUP) distclean -B $(BUILD_DIR)
 	rm -rf $(COVERAGE_DIR)

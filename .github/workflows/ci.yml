@@ -26,14 +26,14 @@ jobs:
       - name: Bootstrap build
         run: ./bootstrap-linux.sh
       # Bootstrap replays a flat command list and writes no .pup index. Re-run
-      # the same build through putup itself so the artifact ships a truthful
+      # the same build through pup itself so the artifact ships a truthful
       # index; the test job then null-builds and runs only the test rules.
       # -D LTO must match the bootstrap flags or every command identity differs.
       - name: Index build
-        run: ./build/putup -B build -D LTO
+        run: ./build/pup -B build -D LTO
       - name: Binary size stats
         run: |
-          .github/scripts/metrics size build/putup > size-metrics.tsv
+          .github/scripts/metrics size build/pup > size-metrics.tsv
           .github/scripts/metrics render --size size-metrics.tsv >> "$GITHUB_STEP_SUMMARY"
       - name: Upload size metrics
         uses: actions/upload-artifact@v4
@@ -55,7 +55,7 @@ jobs:
       - name: Bootstrap build
         run: ./bootstrap-macos.sh
       - name: Index build  # see build-linux: gives the artifact a .pup index
-        run: ./build/putup -B build -D LTO
+        run: ./build/pup -B build -D LTO
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -64,7 +64,7 @@ jobs:
           include-hidden-files: true
 
   # Windows x86_64: cross-compile from Linux (clang-cl + xwin, MSVC ABI) using the
-  # Linux putup as the build driver; the tests run natively in the test-windows job.
+  # Linux pup as the build driver; the tests run natively in the test-windows job.
   build-windows:
     needs: build-linux
     runs-on: ubuntu-latest
@@ -76,7 +76,7 @@ jobs:
           name: build-linux
           path: build/
       - name: Fix permissions
-        run: chmod +x build/putup
+        run: chmod +x build/pup
       - name: Install clang-cl toolchain
         run: |
           sudo apt-get update
@@ -88,16 +88,16 @@ jobs:
         run: |
           curl -fsSL https://github.com/Jake-Shadle/xwin/releases/download/0.10.0/xwin-0.10.0-x86_64-unknown-linux-musl.tar.gz | tar -xz
           ./xwin-*/xwin --accept-license --arch x86_64 splat --output "$HOME/.xwin/splat"
-      - name: Cross-build putup.exe (clang-cl + xwin)
+      - name: Cross-build pup.exe (clang-cl + xwin)
         run: |
           export XWIN_SPLAT="$HOME/.xwin/splat"
-          CONFIG=xwin ./build/putup configure -B build-win
-          CONFIG=xwin ./build/putup -B build-win
+          CONFIG=xwin ./build/pup configure -B build-win
+          CONFIG=xwin ./build/pup -B build-win
       - name: Upload Windows test binary
         uses: actions/upload-artifact@v4
         with:
-          name: putup-test-windows
-          path: build-win/test/unit/putup_test.exe
+          name: pup-test-windows
+          path: build-win/test/unit/pup_test.exe
 
   # Run the cross-built Windows test binary natively on a Windows runner.
   test-windows:
@@ -108,12 +108,12 @@ jobs:
       - name: Download Windows test binary
         uses: actions/download-artifact@v4
         with:
-          name: putup-test-windows
+          name: pup-test-windows
       - name: Run tests
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Recurse -Filter putup_test.exe | Select-Object -First 1
-          if (-not $exe) { throw "putup_test.exe not found in artifact" }
+          $exe = Get-ChildItem -Recurse -Filter pup_test.exe | Select-Object -First 1
+          if (-not $exe) { throw "pup_test.exe not found in artifact" }
           Write-Host "Running $($exe.FullName)"
           & $exe.FullName "~[e2e]~[shell]"
           exit $LASTEXITCODE
@@ -129,15 +129,15 @@ jobs:
           name: build-linux
           path: build/
       - name: Fix permissions
-        run: chmod +x build/putup build/test/unit/putup_test
-      # Run tests as graph rules driven by the artifact's own putup (driver =
+        run: chmod +x build/pup build/test/unit/pup_test
+      # Run tests as graph rules driven by the artifact's own pup (driver =
       # subject). -D LTO matches the index the build job wrote; the shipped
       # index means only the test rules run, not a rebuild. The summary file
       # can only exist if the runner actually executed — a driver that skipped
       # the test rules leaves it absent and the cat fails the job.
       - name: Run tests
         run: |
-          ./build/putup -B build -D LTO -j16 test/runner/
+          ./build/pup -B build -D LTO -j16 test/runner/
           cat build/test/runner/summary.txt
 
   spec-check:
@@ -151,7 +151,7 @@ jobs:
           name: build-linux
           path: build/
       - name: Fix permissions
-        run: chmod +x build/test/unit/putup_test
+        run: chmod +x build/test/unit/pup_test
       # --verify-gaps needs an authenticated gh: a gap citing an issue that has
       # since closed is a stale requirement, and nothing local can detect it.
       - name: Check the requirements
@@ -160,7 +160,7 @@ jobs:
         run: |
           python3 .github/scripts/spec-check \
             --spec spec/requirements/*.ears.md \
-            --tests build/test/unit/putup_test \
+            --tests build/test/unit/pup_test \
             --gherkin-dir spec-features \
             --verify-gaps
       - name: Publish the generated scenarios
@@ -180,10 +180,10 @@ jobs:
           name: build-macos
           path: build/
       - name: Fix permissions
-        run: chmod +x build/putup build/test/unit/putup_test
+        run: chmod +x build/pup build/test/unit/pup_test
       - name: Run tests  # see test-linux
         run: |
-          ./build/putup -B build -D LTO -j16 test/runner/
+          ./build/pup -B build -D LTO -j16 test/runner/
           cat build/test/runner/summary.txt
 
   # CI bootstraps itself from the committed bootstrap-*.sh, so their drift is invisible until someone regenerates.
@@ -198,9 +198,9 @@ jobs:
           name: build-linux
           path: build/
       - name: Fix permissions
-        run: chmod +x build/putup
+        run: chmod +x build/pup
       - name: Regenerate bootstrap scripts
-        run: make bootstrap-scripts PUTUP=./build/putup
+        run: make bootstrap-scripts PUP=./build/pup
       - name: Check for drift
         run: |
           git diff --exit-code -- bootstrap-linux.sh bootstrap-macos.sh && exit 0
@@ -218,11 +218,11 @@ jobs:
           name: build-linux
           path: build/
       - name: Fix permissions
-        run: chmod +x build/putup
+        run: chmod +x build/pup
       - name: Install gcovr
         run: pipx install gcovr
       - name: Build instrumented variant and generate report
-        run: make coverage PUTUP=./build/putup
+        run: make coverage PUP=./build/pup
       - name: Coverage stats
         run: |
           .github/scripts/metrics coverage build-coverage/report/summary.json > coverage-metrics.tsv
@@ -250,7 +250,7 @@ jobs:
           name: build-linux
           path: build/
       - name: Fix permissions
-        run: chmod +x build/putup
+        run: chmod +x build/pup
       - name: Cache source tarballs
         uses: actions/cache@v4
         with:
@@ -261,10 +261,10 @@ jobs:
         run: scripts/download-source.sh ../../source-root
       - name: Configure
         working-directory: examples/bsp
-        run: ../../build/putup configure --config configs/x86_64-linux.config -C . -S ../../source-root -B ../../build-gcc
+        run: ../../build/pup configure --config configs/x86_64-linux.config -C . -S ../../source-root -B ../../build-gcc
       - name: Build
         working-directory: examples/bsp
-        run: ../../build/putup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
+        run: ../../build/pup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
       - name: Smoke test cc1
         run: |
           echo 'int main() { return 0; }' > /tmp/test.c
@@ -281,19 +281,19 @@ jobs:
           sudo apt-get install -y valgrind
           sudo apt-get install -y linux-tools-$(uname -r) || sudo apt-get install -y linux-tools-generic
           command -v perf >/dev/null || export PERF="$(ls /usr/lib/linux-tools/*/perf | sort -V | tail -1)"
-          .github/scripts/metrics bench build/putup examples/bsp source-root build-gcc > perf-metrics.tsv
+          .github/scripts/metrics bench build/pup examples/bsp source-root build-gcc > perf-metrics.tsv
           .github/scripts/metrics render --perf perf-metrics.tsv >> "$GITHUB_STEP_SUMMARY"
       - name: Internal stats (--stat)
         continue-on-error: true
         run: |
           : > stat-metrics.tsv
-          .github/scripts/metrics stat build/putup examples/bsp source-root build-gcc > stat-metrics.tsv
+          .github/scripts/metrics stat build/pup examples/bsp source-root build-gcc > stat-metrics.tsv
           .github/scripts/metrics render --stat stat-metrics.tsv >> "$GITHUB_STEP_SUMMARY"
       - name: Memory totals (PUP_BUMP_STATS)
         continue-on-error: true
         run: |
           : > memory-metrics.tsv
-          .github/scripts/metrics memory build/putup examples/bsp source-root build-gcc > memory-metrics.tsv
+          .github/scripts/metrics memory build/pup examples/bsp source-root build-gcc > memory-metrics.tsv
           .github/scripts/metrics render --memory memory-metrics.tsv >> "$GITHUB_STEP_SUMMARY"
       - name: Upload perf metrics
         uses: actions/upload-artifact@v4

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "pup/cli/options.hpp"
 #include "pup/core/global_pool.hpp"
@@ -160,7 +160,7 @@ auto parse_args(int argc, char** argv) -> Options
                 std::exit(EXIT_FAILURE);
             }
         } else if (arg.starts_with("-")) {
-            eprint("Error: unknown option '{}'\nRun 'putup --help' for usage.\n", argv[i]);
+            eprint("Error: unknown option '{}'\nRun 'pup --help' for usage.\n", argv[i]);
             std::exit(EXIT_FAILURE);
         } else if (!arg.starts_with("-")) {
             if (is_empty(opts.command) && is_command(arg)) {
@@ -182,10 +182,10 @@ auto parse_args(int argc, char** argv) -> Options
 
 auto print_usage() -> void
 {
-    print("putup - build system using Tupfile format\n\n"
-          "Usage: putup [OPTIONS] [TARGETS]\n"
-          "       putup [OPTIONS] <command>\n\n"
-          "Running 'putup' executes the build. Use a command for other operations.\n\n"
+    print("pup - build system using Tupfile format\n\n"
+          "Usage: pup [OPTIONS] [TARGETS]\n"
+          "       pup [OPTIONS] <command>\n\n"
+          "Running 'pup' executes the build. Use a command for other operations.\n\n"
           "Commands:\n"
           "  configure         Generate tup.config files (two-stage build)\n"
           "  clean             Remove generated files\n"
@@ -236,10 +236,10 @@ auto print_usage() -> void
           "  build/foo.o         build         foo.o       # single output rebuild\n"
           "  build-*             (glob)        (all)       # multiple variants\n"
           "\nExamples:\n"
-          "  putup                Build in-tree, or the enclosing build dir when run inside one\n"
-          "  putup build-debug    Build single variant\n"
-          "  putup build-*        Build all matching variants\n"
-          "  putup src/lib        Scoped build (variant selection rules above apply)\n"
+          "  pup                Build in-tree, or the enclosing build dir when run inside one\n"
+          "  pup build-debug    Build single variant\n"
+          "  pup build-*        Build all matching variants\n"
+          "  pup src/lib        Scoped build (variant selection rules above apply)\n"
           "\nEnvironment:\n"
           "  PUP_SOURCE_DIR     Source directory (overridden by -S)\n"
           "  PUP_CONFIG_DIR     Config directory (overridden by -C)\n"
@@ -249,7 +249,7 @@ auto print_usage() -> void
 
 auto print_version() -> void
 {
-    print("putup {}\n", VERSION);
+    print("pup {}\n", VERSION);
     print("Platform: {}\n", pup::PLATFORM);
     print("Architecture: {}\n", pup::ARCH);
 }

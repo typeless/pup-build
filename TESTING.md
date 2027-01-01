@@ -1,4 +1,4 @@
-# Putup Testing Guide
+# Pup Testing Guide
 
 Quick reference for testing workflows and conventions.
 
@@ -6,18 +6,18 @@ Quick reference for testing workflows and conventions.
 
 ```bash
 make test                                 # Build anything stale, then run tests (cached)
-./build/putup -B build -j16 test/runner/    # Same thing, directly
-./build/putup --rerun -B build -j16 test/runner/  # Force rerun without changes (flake check)
-./build/test/unit/putup_test                # Direct execution (serial)
-./build/test/unit/putup_test -s             # Verbose output
-./build/test/unit/putup_test '[e2e]'        # E2E tests only
-./build/test/unit/putup_test '[tag]'        # Specific tag
+./build/pup -B build -j16 test/runner/    # Same thing, directly
+./build/pup --rerun -B build -j16 test/runner/  # Force rerun without changes (flake check)
+./build/test/unit/pup_test                # Direct execution (serial)
+./build/test/unit/pup_test -s             # Verbose output
+./build/test/unit/pup_test '[e2e]'        # E2E tests only
+./build/test/unit/pup_test '[tag]'        # Specific tag
 ```
 
 Tests run as build rules in the `test/runner/` nested project (pruned from
 plain builds; composed by targeting it): one rule for the fast `~[e2e]` suite,
 32 Catch2 `--shard-count` shards for `[e2e]`, and a summary join. Results are
-cached — unchanged inputs (test binary, putup binary, `test/e2e/fixtures/**`)
+cached — unchanged inputs (test binary, pup binary, `test/e2e/fixtures/**`)
 mean "Nothing to do"; `--rerun` overrides. Shard logs live in
 `build/test/runner/`; a failing shard prints its own log before failing, so the
 Catch2 output is visible in terminal and CI output alike. The summary rule
@@ -30,11 +30,11 @@ though the fixture tree reaches the rules as an order-only input that never
 appears in the command text (issue #166).
 
 CI runs the same graph runner. The build job bootstraps (which writes no
-index), then re-runs the build through putup so the artifact carries a real
-`.pup` index; the test job downloads it and runs `putup -B build -D LTO
+index), then re-runs the build through pup so the artifact carries a real
+`.pup` index; the test job downloads it and runs `pup -B build -D LTO
 test/runner/`, which null-builds and executes only the test rules against the
 uploaded binaries. `-D LTO` must match the build job — it is folded into every
-command identity. Windows runs `putup_test.exe` directly (it excludes `[e2e]`).
+command identity. Windows runs `pup_test.exe` directly (it excludes `[e2e]`).
 
 ### Unit Test Tags
 
@@ -85,23 +85,23 @@ The Windows test binary is cross-compiled from Linux with `CONFIG=xwin`
 (clang-cl + xwin against the MSVC CRT / Windows SDK):
 
 ```bash
-XWIN_SPLAT="$HOME/.xwin/splat" CONFIG=xwin putup configure -B build-win
-XWIN_SPLAT="$HOME/.xwin/splat" CONFIG=xwin putup -B build-win
+XWIN_SPLAT="$HOME/.xwin/splat" CONFIG=xwin pup configure -B build-win
+XWIN_SPLAT="$HOME/.xwin/splat" CONFIG=xwin pup -B build-win
 ```
 
 CI splits that across two jobs in `.github/workflows/ci.yml`: `build-windows`
-cross-compiles on Linux and uploads `putup_test.exe`, then `test-windows`
+cross-compiles on Linux and uploads `pup_test.exe`, then `test-windows`
 downloads it and runs it **natively on a `windows-latest` runner**. E2E and
 shell fixtures are excluded because they rely on a POSIX shell:
 
 ```bash
-putup_test.exe "~[e2e]~[shell]"
+pup_test.exe "~[e2e]~[shell]"
 ```
 
 Locally, Wine runs the same binary without a Windows host:
 
 ```bash
-wine build-win/test/unit/putup_test.exe "~[e2e]~[shell]"
+wine build-win/test/unit/pup_test.exe "~[e2e]~[shell]"
 ```
 
 Treat a Wine pass as corroboration, not proof — Wine reimplements the Win32 API
@@ -154,7 +154,7 @@ test/e2e/fixtures/
 │       └── Tupfile.fixture
 ```
 
-**Why?** The `copy_fixture()` function copies fixtures to temp directories and renames `Tupfile.fixture` → `Tupfile`. This prevents fixtures from being parsed as part of putup's own build.
+**Why?** The `copy_fixture()` function copies fixtures to temp directories and renames `Tupfile.fixture` → `Tupfile`. This prevents fixtures from being parsed as part of pup's own build.
 
 ### Fixture Types
 
@@ -167,12 +167,12 @@ test/e2e/fixtures/
 ```cpp
 auto f = E2EFixture { "fixture_name" };  // Copies to temp dir
 
-// Putup commands
-f.init()           // putup configure
-f.build()          // putup build
-f.clean()          // putup clean
-f.parse()          // putup parse
-f.pup({ args })    // putup <args> (generic command)
+// Pup commands
+f.init()           // pup configure
+f.build()          // pup build
+f.clean()          // pup clean
+f.parse()          // pup parse
+f.pup({ args })    // pup <args> (generic command)
 
 // Filesystem checks
 f.exists("path")
@@ -208,7 +208,7 @@ auto result = run_shell_fixture("fixture_name");  // Runs test.sh in fixture dir
 REQUIRE(result.success());
 ```
 
-The `test.sh` script receives the `$PUP` environment variable pointing to the putup binary. The fixture directory must contain a `test.sh` file that performs the test and exits with 0 on success.
+The `test.sh` script receives the `$PUP` environment variable pointing to the pup binary. The fixture directory must contain a `test.sh` file that performs the test and exits with 0 on success.
 
 Example `test.sh`:
 ```bash
@@ -264,7 +264,7 @@ SCENARIO("My feature works", "[e2e][my_feature]")
 ### 3. Run Test
 
 ```bash
-./build/test/unit/putup_test '[my_feature]' -s
+./build/test/unit/pup_test '[my_feature]' -s
 ```
 
 ### 4. Update the Spec
@@ -284,14 +284,14 @@ job. Behaviour added to an area that already has requirements wants a requiremen
 ### Keep Work Directory
 
 ```bash
-KEEP_WORKDIR=1 ./build/test/unit/putup_test '[failing_test]'
+KEEP_WORKDIR=1 ./build/test/unit/pup_test '[failing_test]'
 ```
 
 Check `/tmp/claude/e2e_*` for the test directory.
 
-### Verbose Putup Output
+### Verbose Pup Output
 
-Add `-v` to putup commands in test:
+Add `-v` to pup commands in test:
 
 ```cpp
 auto result = f.build({ "-v" });

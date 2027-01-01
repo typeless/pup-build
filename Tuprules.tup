@@ -62,7 +62,7 @@ CXXFLAGS += /imsvc $(XWIN_SPLAT)/crt/include /imsvc $(XWIN_SPLAT)/sdk/include/uc
 LDFLAGS += /libpath:$(XWIN_SPLAT)/crt/lib/x86_64 /libpath:$(XWIN_SPLAT)/sdk/lib/ucrt/x86_64 /libpath:$(XWIN_SPLAT)/sdk/lib/um/x86_64
 endif
 
-# Optional LTO (putup -D LTO or CONFIG_LTO=y in tup.config)
+# Optional LTO (pup -D LTO or CONFIG_LTO=y in tup.config)
 ifdef LTO
 CFLAGS += -flto
 CXXFLAGS += -flto

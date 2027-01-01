@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #pragma once
 
@@ -31,7 +31,7 @@ inline auto claim_root(std::filesystem::path const& base) -> std::filesystem::pa
 
 inline auto resolve_root() -> std::filesystem::path
 {
-    // Scratch must be outside any putup project tree: a project rejects files under it that no rule owns.
+    // Scratch must be outside any pup project tree: a project rejects files under it that no rule owns.
     auto ec = std::error_code {};
     if (auto ambient = std::filesystem::temp_directory_path(ec); !ec && !ambient.empty()) {
         if (auto root = claim_root(ambient); !root.empty()) {

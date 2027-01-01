@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "catch_amalgamated.hpp"
 #include "e2e_fixture.hpp"
@@ -1979,7 +1979,7 @@ SCENARIO("Partial failure with -k saves successful outputs", "[e2e][keep-going]"
     }
 }
 
-SCENARIO("A build record that is not putup's own is refused out loud", "[e2e][index]")
+SCENARIO("A build record that is not pup's own is refused out loud", "[e2e][index]")
 {
     GIVEN("a built project whose record is quiescent")
     {
@@ -8535,7 +8535,7 @@ auto write_index_bytes(E2EFixture const& f, std::vector<std::byte> const& bytes)
     out.write(reinterpret_cast<char const*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
 }
 
-/// Restamp the build record's format version and re-sign it, so it reads as one an older putup
+/// Restamp the build record's format version and re-sign it, so it reads as one an older pup
 /// wrote. Only the version differs: the file table is the part every version since the floor
 /// shares, and it is all the recovery read looks at.
 auto stamp_index_version(E2EFixture const& f, std::uint32_t version) -> void
@@ -8659,7 +8659,7 @@ SCENARIO("Two builds of one tree record the same thing", "[e2e][index][determini
     }
 }
 
-SCENARIO("An index an older putup wrote does not turn an in-tree build's own outputs into source collisions", "[e2e][shadow][incremental]")
+SCENARIO("An index an older pup wrote does not turn an in-tree build's own outputs into source collisions", "[e2e][shadow][incremental]")
 {
     GIVEN("an in-tree project built once, so its output is on disk beside the sources")
     {
@@ -8687,7 +8687,7 @@ SCENARIO("An index an older putup wrote does not turn an in-tree build's own out
 
 SCENARIO("Cleaning removes the outputs a record too old to trust still names", "[e2e][clean][shadow]")
 {
-    GIVEN("an in-tree project built once against a record from an older putup")
+    GIVEN("an in-tree project built once against a record from an older pup")
     {
         auto f = E2EFixture { "glob_mixed_space" };
         f.write_file("Tupfile", ": src.txt |> cp %f %o |> out.txt\n");
@@ -8805,7 +8805,7 @@ SCENARIO("A record distclean kept can still name the files it owns", "[e2e][clea
         REQUIRE(f.exists(".pup/index"));
         REQUIRE(f.exists("out.txt"));
 
-        WHEN("a putup whose window covers that record cleans the project")
+        WHEN("a pup whose window covers that record cleans the project")
         {
             stamp_index_version(f, pup::index::INDEX_VERSION);
             auto cleaned = f.clean();
@@ -9011,7 +9011,7 @@ SCENARIO("A parent reference inside the tree is recorded canonically", "[e2e][bu
 
 SCENARIO("An index from an unsupported version rebuilds without calling it damage", "[e2e][incremental]")
 {
-    GIVEN("an in-tree project built once, with a record a newer putup wrote")
+    GIVEN("an in-tree project built once, with a record a newer pup wrote")
     {
         auto f = E2EFixture { "glob_mixed_space" };
         f.write_file("Tupfile", ": src.txt |> cp %f %o |> out.txt\n");
@@ -9140,7 +9140,7 @@ SCENARIO("A record older than the readable window is refused, not misread", "[e2
         f.write_file("src.txt", "ORIGINAL\n");
         REQUIRE(f.build().success());
 
-        WHEN("the record carries a version whose layout putup no longer knows")
+        WHEN("the record carries a version whose layout pup no longer knows")
         {
             stamp_index_version(f, pup::index::INDEX_LAYOUT_FLOOR - 1);
             auto again = f.build();
@@ -10859,7 +10859,7 @@ SCENARIO("A variable records its environment value whichever directive names it 
     }
 }
 
-SCENARIO("TMPDIR set for putup reaches every build command", "[e2e][envdep]")
+SCENARIO("TMPDIR set for pup reaches every build command", "[e2e][envdep]")
 {
     GIVEN("a rule that prints the TMPDIR its shell sees")
     {
@@ -10868,7 +10868,7 @@ SCENARIO("TMPDIR set for putup reaches every build command", "[e2e][envdep]")
         auto scratch = (f.workdir() / "scratch").string();
         REQUIRE(f.init().success());
 
-        WHEN("putup runs with TMPDIR set in its own environment")
+        WHEN("pup runs with TMPDIR set in its own environment")
         {
             auto env = EnvGuard { "TMPDIR", scratch };
             auto result = f.build();
@@ -10900,7 +10900,7 @@ SCENARIO("Changing TMPDIR alone re-runs no command", "[e2e][envdep]")
             REQUIRE(f.read_file("out.txt") == "TMPDIR=" + first + "\n");
         }
 
-        WHEN("putup runs again with a different TMPDIR and nothing else changed")
+        WHEN("pup runs again with a different TMPDIR and nothing else changed")
         {
             auto env = EnvGuard { "TMPDIR", second };
             auto result = f.build();
@@ -10916,7 +10916,7 @@ SCENARIO("Changing TMPDIR alone re-runs no command", "[e2e][envdep]")
     }
 }
 
-SCENARIO("HOME set for putup reaches every build command", "[e2e][envdep]")
+SCENARIO("HOME set for pup reaches every build command", "[e2e][envdep]")
 {
     GIVEN("a rule that prints the HOME its shell sees")
     {
@@ -10925,7 +10925,7 @@ SCENARIO("HOME set for putup reaches every build command", "[e2e][envdep]")
         auto home = (f.workdir() / "home").string();
         REQUIRE(f.init().success());
 
-        WHEN("putup runs with HOME set in its own environment")
+        WHEN("pup runs with HOME set in its own environment")
         {
             auto env = EnvGuard { "HOME", home };
             auto result = f.build();
@@ -10957,7 +10957,7 @@ SCENARIO("Changing HOME alone re-runs no command", "[e2e][envdep]")
             REQUIRE(f.read_file("out.txt") == "HOME=" + first + "\n");
         }
 
-        WHEN("putup runs again with a different HOME and nothing else changed")
+        WHEN("pup runs again with a different HOME and nothing else changed")
         {
             auto env = EnvGuard { "HOME", second };
             auto result = f.build();
@@ -10988,7 +10988,7 @@ SCENARIO("Changing PATH alone re-runs no command", "[e2e][envdep]")
             REQUIRE(f.read_file("out.txt") == "PATH=" + first + "\n");
         }
 
-        WHEN("putup runs again with a different PATH and nothing else changed")
+        WHEN("pup runs again with a different PATH and nothing else changed")
         {
             auto env = EnvGuard { "PATH", second };
             auto result = f.build();
@@ -13943,7 +13943,7 @@ SCENARIO("The object of a compile that runs elsewhere is reported instead of sca
                 INFO("stderr: " << result.stderr_output);
                 REQUIRE(result.stderr_output.find("in this command") == std::string::npos);
                 REQUIRE(
-                    result.stderr_output.find("no compile putup can reproduce writes")
+                    result.stderr_output.find("no compile pup can reproduce writes")
                     != std::string::npos
                 );
             }
@@ -14078,11 +14078,11 @@ SCENARIO("A compile-shaped rule with no dependency scan is reported", "[e2e][str
                 REQUIRE(result.stdout_output.find("no dependency scan for") == std::string::npos);
             }
 
-            THEN("the command it names is one putup accepts")
+            THEN("the command it names is one pup accepts")
             {
                 auto listed = f.pup({ "parse" });
                 INFO("stderr: " << listed.stderr_output);
-                REQUIRE(result.stdout_output.find("run 'putup parse' for the list") != std::string::npos);
+                REQUIRE(result.stdout_output.find("run 'pup parse' for the list") != std::string::npos);
                 REQUIRE(listed.success());
                 REQUIRE(listed.stderr_output.find("hidden.o") != std::string::npos);
             }
@@ -14097,7 +14097,7 @@ SCENARIO("A compile-shaped rule with no dependency scan is reported", "[e2e][str
                 INFO("stdout: " << result.stdout_output);
                 REQUIRE(result.success());
                 REQUIRE(result.stdout_output.find("1 object file has no dependency scan:\n") != std::string::npos);
-                REQUIRE(result.stdout_output.find("putup parse") == std::string::npos);
+                REQUIRE(result.stdout_output.find("pup parse") == std::string::npos);
                 auto const warning_at = result.stdout_output.find("/Tupfile:6: warning: no dependency scan for 'hidden.o'");
                 REQUIRE(warning_at != std::string::npos);
                 auto const line_start = result.stdout_output.rfind('\n', warning_at) + 1;
@@ -19589,7 +19589,7 @@ SCENARIO("PUP_BUMP_STATS reports the bump totals at exit", "[e2e][bump]")
         auto f = E2EFixture { "simple_c" };
         REQUIRE(f.init().success());
 
-        WHEN("putup parses it")
+        WHEN("pup parses it")
         {
             auto const result = f.pup({ "parse" });
 
@@ -19636,7 +19636,7 @@ SCENARIO("Heap use does not grow with the output of parallel commands", "[e2e][s
             auto const few = net_after_printing(4);
             auto const many = net_after_printing(40);
 
-            THEN("putup holds no more heap at exit")
+            THEN("pup holds no more heap at exit")
             {
                 INFO("few: " << few << ", many: " << many);
                 REQUIRE(many < few + 65536);

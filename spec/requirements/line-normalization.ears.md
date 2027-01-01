@@ -6,7 +6,7 @@
 The subject here is what the `Lexer` constructor rewrites before anything tokenizes: a line
 continued with a trailing backslash, and the whitespace that ends a line, the carriage return
 of a CRLF line ending among it. Both are arms of one pass, and the subject is the bytes they
-leave in the text putup stores, runs and re-splits into words. See `README.md` for the format and the rules that apply to every area.
+leave in the text pup stores, runs and re-splits into words. See `README.md` for the format and the rules that apply to every area.
 
 This area requires no legs. Normalization is a function of the Tupfile text and carries no
 state across builds.
@@ -30,7 +30,7 @@ What a continuation becomes.
 - reference: tup `parse_tupfile` overwrites both bytes with spaces before parsing
 - discharge: test "Lexer renders a continuation as spaces"
 
-putup shall replace each byte of a backslash-newline continuation with a space, so a
+pup shall replace each byte of a backslash-newline continuation with a space, so a
 continuation renders as two spaces and a backslash-CRLF continuation as three.
 
 ### REQ-CONT-CRLF
@@ -39,7 +39,7 @@ continuation renders as two spaces and a backslash-CRLF continuation as three.
 - reference: tup `parse_tupfile` accepts a `\r` before the newline
 - discharge: test "Parser renders a continuation as spaces"
 
-putup shall accept a continuation whose newline is preceded by a carriage return rather than
+pup shall accept a continuation whose newline is preceded by a carriage return rather than
 reporting a parse error.
 
 ### REQ-CONT-EOF
@@ -48,7 +48,7 @@ reporting a parse error.
 - reference: tup `get_newline` ends the last line at the terminating nul
 - discharge: test "Lexer renders a continuation as spaces"
 
-putup shall treat a backslash that ends the file as a continuation, whether or not a carriage
+pup shall treat a backslash that ends the file as a continuation, whether or not a carriage
 return follows it and with no newline after either.
 
 ### REQ-CONT-LINES
@@ -57,7 +57,7 @@ return follows it and with no newline after either.
 - reference: tup `parse_tupfile` increments its line counter once per joined line
 - discharge: test "Lexer renders a continuation as spaces"
 
-putup shall report a diagnostic below a continuation against the physical line it is written
+pup shall report a diagnostic below a continuation against the physical line it is written
 on, counting each joined line.
 
 ### REQ-CONT-EQUIVALENT
@@ -66,7 +66,7 @@ on, counting each joined line.
 - reference: tup rewrites the buffer before parsing, so a continuation is the spaces it becomes
 - discharge: test "Parser continuation equals its spelling in spaces at every position"
 
-putup shall parse a Tupfile containing a continuation to the same rules, variable values and
+pup shall parse a Tupfile containing a continuation to the same rules, variable values and
 paths as the same text with that continuation written out as spaces.
 
 ### REQ-EOL-CR
@@ -79,7 +79,7 @@ paths as the same text with that continuation written out as spaces.
 - discharge: test "Scenario: A CRLF Tupfile names its outputs without the carriage return"
 - discharge: test "Scenario: A CRLF include line resolves"
 
-putup shall replace with a space every carriage return, vertical tab and form feed in a line's
+pup shall replace with a space every carriage return, vertical tab and form feed in a line's
 trailing whitespace run, so no token text, variable value or output path carries one.
 
 ## Group: single-line text
@@ -93,7 +93,7 @@ What no consumer has to allow for.
 - discharge: test "Parser renders a continuation as spaces"
 - discharge: test "Scenario: compdb reports no argument carrying a newline"
 
-putup shall produce no command text, variable value or path containing a newline, whatever
+pup shall produce no command text, variable value or path containing a newline, whatever
 continuations the Tupfile spells them with.
 
 ### REQ-CONT-SCANNED
@@ -102,5 +102,5 @@ continuations the Tupfile spells them with.
 - reference: under tup's rewrite a continued compile has the words of the one-line spelling
 - discharge: test "Scenario: A continuation without a space before it builds and is scanned"
 
-putup shall recognize a compile written across a continuation as a compile, and scan it for
+pup shall recognize a compile written across a continuation as a compile, and scan it for
 implicit dependencies, however the continuation is spaced.

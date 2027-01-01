@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "pup/cli/commands.hpp"
 #include "pup/cli/context.hpp"
@@ -45,7 +45,7 @@ auto remove_indexed_outputs(
     // produces a path (#382).
     if (prior.kind != pup::index::PriorPaths::Kind::Known) {
         veprint(variant_name, "Error: the build record at {} cannot be read, so the files this build produced cannot be named.\n", index_path);
-        veprint(variant_name, "  Remove them by hand, or use a putup that can read this record.\n");
+        veprint(variant_name, "  Remove them by hand, or use a pup that can read this record.\n");
         ++result.error_count;
         return result;
     }
@@ -139,7 +139,7 @@ auto distclean_single_variant(Options const& opts, std::string_view variant_name
 
     auto mode = OutputMode { .dry_run = opts.dry_run, .verbose = opts.verbose };
 
-    // Another putup may still read this record, and it is the only description of what the build owned (#300).
+    // Another pup may still read this record, and it is the only description of what the build owned (#300).
     auto record_readable = true;
     auto surviving_outputs = std::size_t { 0 };
     if (pup::platform::exists(index_path_sv)) {
@@ -163,7 +163,7 @@ auto distclean_single_variant(Options const& opts, std::string_view variant_name
     // In tree the build directory is the source tree, so the way out names the record itself.
     auto escape_sv = ctx->is_in_tree ? pup_dir_sv : build_dir_sv;
     if (!record_readable) {
-        veprint(variant_name, "  {} the build record: a putup that can read it can still remove those files. To reset anyway: rm -rf {}\n", opts.dry_run ? "Would keep" : "Keeping", escape_sv);
+        veprint(variant_name, "  {} the build record: a pup that can read it can still remove those files. To reset anyway: rm -rf {}\n", opts.dry_run ? "Would keep" : "Keeping", escape_sv);
     } else if (surviving_outputs > 0) {
         // The escape must name the survivors: in tree it removes the record alone, which is this bug.
         veprint(variant_name, "  Keeping the build record: {} file(s) it owns are still on disk and nothing else can say who made them. Fix that and re-run distclean; to reset anyway: remove those files, then rm -rf {}\n", surviving_outputs, escape_sv);

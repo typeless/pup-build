@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #pragma once
 
@@ -55,7 +55,7 @@ auto prior_paths(Index const& index) -> PriorPaths;
 
 /// Classify the paths a record on disk holds, including one too old for `read_index`. Reads the
 /// header, the file table and the string table and nothing else, so no command, signature or
-/// recorded currency from a version putup no longer trusts can reach a caller through here. A
+/// recorded currency from a version pup no longer trusts can reach a caller through here. A
 /// record failing any check -- magic, checksum, the readable version window, its own declared
 /// layout -- comes back `Lost`, never partly read.
 [[nodiscard]]

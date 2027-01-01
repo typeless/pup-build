@@ -1,13 +1,13 @@
 ---
 name: composable-libraries
-description: Writing dual-mode Tupfiles for standalone and component builds. Use when writing reusable libraries, using the self-contained library convention, setting up multi-library projects, or running putup parse --check / --strict.
+description: Writing dual-mode Tupfiles for standalone and component builds. Use when writing reusable libraries, using the self-contained library convention, setting up multi-library projects, or running pup parse --check / --strict.
 ---
 
 # Composable Libraries
 
-Write Tupfiles that build both standalone (`cd libfoo && putup configure -B build && putup -B build`) and as part of a larger project (`cd big-project && putup configure -B build && putup -B build`) with zero changes.
+Write Tupfiles that build both standalone (`cd libfoo && pup configure -B build && pup -B build`) and as part of a larger project (`cd big-project && pup configure -B build && pup -B build`) with zero changes.
 
-Full reference: <https://github.com/typeless/putup/blob/main/docs/reference.md>
+Full reference: <https://github.com/typeless/pup-build/blob/main/docs/reference.md>
 
 ## The Problem
 
@@ -98,16 +98,16 @@ CFLAGS = -O2 -I$(S)/$(MPFR_DIR)/src -I$(S)/$(GMP_DIR)
 !cc = | $(S)/$(GMP_DIR)/<gen-headers> |> ^ CC %b^ $(CC) $(CFLAGS) -c %f -o %o |> %B.o
 ```
 
-## Verifying with `putup parse`
+## Verifying with `pup parse`
 
-`putup parse` runs the convention checker and reports violations before they
+`pup parse` runs the convention checker and reports violations before they
 cause composed-mode failures. The `--check=LEVEL` option controls severity:
 
 ```bash
-putup parse                 # report violations, exit 0 (default: --check=warn)
-putup parse --check=error   # report violations, exit non-zero -- for CI
-putup parse --strict        # alias for --check=error
-putup parse --check=none    # skip the checks
+pup parse                 # report violations, exit 0 (default: --check=warn)
+pup parse --check=error   # report violations, exit non-zero -- for CI
+pup parse --strict        # alias for --check=error
+pup parse --check=none    # skip the checks
 ```
 
 At the default `warn` level both errors and warnings below are printed but the
@@ -129,7 +129,7 @@ exit code stays 0; `--check=error` makes error-severity findings fail.
 | Toolchain vars (`CC`, `CXX`, `AR`, `LD`, `AS`, `HOSTCC`, `HOSTCXX`) should use `?=` in components | `CC = gcc` in mpfr/Tuprules.tup |
 | Component directories should contain `Tupfile.ini` for standalone builds | mpfr/ missing Tupfile.ini |
 
-putup prints each finding as `file:line: error: ...` or `warning: ...`; findings carry no codes.
+pup prints each finding as `file:line: error: ...` or `warning: ...`; findings carry no codes.
 
 The tree roots are exempt -- they ARE the authority for anchor and toolchain
 variables. This covers the source root and, in 3-tree builds, the config-tree root.
@@ -155,7 +155,7 @@ case for libraries), no extra rule is needed: the existing dependency IS the
 composition. Only components nothing references (e.g. a toolchain whose final
 binaries are the build's goal) need an explicit composing rule.
 
-Explicitly targeting a path inside a nested project (`putup build/gmp`)
+Explicitly targeting a path inside a nested project (`pup build/gmp`)
 overrides the pruning for that subtree.
 
 ## Complete Example
@@ -203,7 +203,7 @@ $(S)/$(MPFR_DIR)/src  = ../src            (correct)
 
 ### Scoped tup.config
 
-Components ship defaults in a `defaults.config` file. `putup configure` runs each component's copy rule (`: defaults.config |> cp %f %o |> tup.config`) to install it in the build tree; when Tupfiles are evaluated, the parent config overrides child values on collision:
+Components ship defaults in a `defaults.config` file. `pup configure` runs each component's copy rule (`: defaults.config |> cp %f %o |> tup.config`) to install it in the build tree; when Tupfiles are evaluated, the parent config overrides child values on collision:
 
 ```
 project/tup.config         # CC=gcc, AR=ar
@@ -219,6 +219,6 @@ project/tup.config         # CC=gcc, AR=ar
 - [ ] Each component has `Tupfile.ini` for standalone mode
 - [ ] Each marker-bearing component is composed by a group/file reference from the outer build (nested project roots are otherwise pruned)
 - [ ] `CFLAGS` and `!cc` are unprefixed (subtree-scoped, no collision risk)
-- [ ] `putup parse --check=error` reports no errors (alias: `--strict`)
-- [ ] Component builds standalone: `cd gmp && putup configure -B build && putup -B build && ls build/`
-- [ ] Component builds composed: `cd project && putup configure -B build && putup -B build && ls build/gmp/`
+- [ ] `pup parse --check=error` reports no errors (alias: `--strict`)
+- [ ] Component builds standalone: `cd gmp && pup configure -B build && pup -B build && ls build/`
+- [ ] Component builds composed: `cd project && pup configure -B build && pup -B build && ls build/gmp/`

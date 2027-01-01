@@ -1,16 +1,16 @@
 {
-  "name": "typeless-putup",
+  "name": "typeless-pup-build",
   "owner": {
-    "name": "putup contributors"
+    "name": "pup contributors"
   },
   "metadata": {
-    "description": "Plugin marketplace for the putup build system"
+    "description": "Plugin marketplace for the pup build system"
   },
   "plugins": [
     {
-      "name": "putup",
-      "source": "./plugins/putup",
-      "description": "Skills for mastering the putup build system: writing Tupfiles, configuring projects, cross-compilation, composable libraries, and contributing"
+      "name": "pup",
+      "source": "./plugins/pup",
+      "description": "Skills for mastering the pup build system: writing Tupfiles, configuring projects, cross-compilation, composable libraries, and contributing"
     }
   ]
 }

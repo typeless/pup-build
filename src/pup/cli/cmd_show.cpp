@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "pup/cli/commands.hpp"
 #include "pup/cli/context.hpp"
@@ -52,7 +52,7 @@ auto load_index_for_all_deps(
 
     auto index_path_sv = pup::global_pool().get(layout.index_path());
     if (!pup::platform::exists(index_path_sv)) {
-        eprint("Warning: No index found - run 'putup' first\n");
+        eprint("Warning: No index found - run 'pup' first\n");
         return std::optional<pup::index::Index> {};
     }
 
@@ -694,7 +694,7 @@ auto cmd_export_index(Options const& opts, std::string_view variant_name) -> int
 
     auto index_path_sv = pool.get(layout.index_path());
     if (!pup::platform::exists(index_path_sv)) {
-        eprint("[{}] Error: No index found at {} — run 'putup' first\n", variant_name, index_path_sv);
+        eprint("[{}] Error: No index found at {} — run 'pup' first\n", variant_name, index_path_sv);
         return EXIT_FAILURE;
     }
 
@@ -834,7 +834,7 @@ auto show_single_variant(Options const& opts, std::string_view variant_name) -> 
 auto cmd_show(Options const& opts) -> int
 {
     if (is_empty(opts.show_format)) {
-        eprint("Usage: putup show <format>\n");
+        eprint("Usage: pup show <format>\n");
         eprint("Formats: script, compdb, graph, var, instructions, index\n");
         return EXIT_FAILURE;
     }

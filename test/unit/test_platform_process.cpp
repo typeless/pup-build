@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "catch_amalgamated.hpp"
 #include "e2e_fixture.hpp"
@@ -101,7 +101,7 @@ SCENARIO("run_process respects working directory", "[platform][process]")
     GIVEN("a command that prints the working directory")
     {
         // A plain temp directory is all this needs — no E2EFixture (which
-        // requires a putup binary and aborts on runners that lack one).
+        // requires a pup binary and aborts on runners that lack one).
         auto workdir = pup::test::temp_dir("pup_run_process_wd") / "subdir";
         auto ec = std::error_code {};
         std::filesystem::create_directories(workdir, ec);
@@ -360,7 +360,7 @@ TEST_CASE("base_child_env forwards the temporary-directory variables the tools r
 #endif
 }
 
-TEST_CASE("base_child_env always gives the child a PATH and substitutes a default when putup has none", "[platform][process]")
+TEST_CASE("base_child_env always gives the child a PATH and substitutes a default when pup has none", "[platform][process]")
 {
 #ifdef _WIN32
     SECTION("the Windows keep list carries PATH under the name Windows spells it")
@@ -396,7 +396,7 @@ TEST_CASE("base_child_env always gives the child a PATH and substitutes a defaul
         return false;
     };
 
-    SECTION("the child gets putup's own PATH")
+    SECTION("the child gets pup's own PATH")
     {
         auto path = EnvGuard { "PATH", "/pup-probe/bin:/usr/bin" };
         auto env = base_child_env();

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "catch_amalgamated.hpp"
 #include "e2e_fixture.hpp"
@@ -443,7 +443,7 @@ TEST_CASE("A flag letter upstream does not recognise is refused", "[eval]")
         REQUIRE(sv(refused.error().message).find("Unknown %-flag") != std::string_view::npos);
     }
 
-    SECTION("a quoted flag, which putup does not implement, is refused as unsupported")
+    SECTION("a quoted flag, which pup does not implement, is refused as unsupported")
     {
         auto const refused = expand_pattern(ctx, "cat %\"f", flags);
         REQUIRE_FALSE(refused.has_value());

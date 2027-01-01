@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 // Freestanding C runtime for the -nostdlib -static Linux release binary.
 // Provides the program entry point, the mem/str primitives the compiler

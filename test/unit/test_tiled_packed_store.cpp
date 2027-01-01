@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Putup authors
+// Copyright (c) 2026 Pup authors
 
 #include "catch_amalgamated.hpp"
 #include "tiled/layout.hpp"

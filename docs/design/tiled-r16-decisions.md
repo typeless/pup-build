@@ -77,11 +77,11 @@ Gate (R16 f), measured 2026-11-17 against 98e8006e on the self-host tree, one fr
 
 | workload | gross bump bytes | copied bytes | allocations |
 |---|---|---|---|
-| `putup parse` | 770264 → 748756 | 97456 → 99152 | 14290 → 12273 |
+| `pup parse` | 770264 → 748756 | 97456 → 99152 | 14290 → 12273 |
 | clean build | 6609690 → 6588602 | 455076 → 456756 | 29226 → 27470 |
 | null build | 975633 → 954125 | 166988 → 168684 | 16456 → 14439 |
 | header-edit rebuild | 12301003 → 12279795 | 474724 → 476452 | 518657 → 516902 |
 
-The gross bytes exclude the command store's tile, which holds 16024 bytes after `putup parse`, all of them in live records. With the tile counted, `putup parse` still uses fewer bytes than before. The copied bytes lose by about 1.7 KB on each workload, all of it in the side index (`Vec<std::optional<RecordId>>`, 8 bytes per command) moving as it grows (per-site accounting on `putup parse`: +1696 bytes in its `grow_to`). Accepted: the loss is under 0.6% of each workload's copies, and it comes from the side index that R16 (e) requires; the command lists it replaces made more allocations and more gross bytes. Median wall time of `putup parse` is unchanged (0.227 s → 0.226 s, 9 interleaved runs).
+The gross bytes exclude the command store's tile, which holds 16024 bytes after `pup parse`, all of them in live records. With the tile counted, `pup parse` still uses fewer bytes than before. The copied bytes lose by about 1.7 KB on each workload, all of it in the side index (`Vec<std::optional<RecordId>>`, 8 bytes per command) moving as it grows (per-site accounting on `pup parse`: +1696 bytes in its `grow_to`). Accepted: the loss is under 0.6% of each workload's copies, and it comes from the side index that R16 (e) requires; the command lists it replaces made more allocations and more gross bytes. Median wall time of `pup parse` is unchanged (0.227 s → 0.226 s, 9 interleaved runs).
 
 Tests: `CommandNode` leaves `src/` and `include/`. Tests add commands through a helper in `test/unit` that opens, pushes and closes a record from a test-local value, an ordinary copy of existing data (R16 b′).

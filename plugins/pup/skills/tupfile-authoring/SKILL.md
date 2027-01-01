@@ -1,12 +1,12 @@
 ---
 name: tupfile-authoring
-description: Writing Tupfiles with putup. Use when authoring Tupfiles, debugging build failures, working with rule syntax, variables, bang macros, groups, conditionals, or generators.
+description: Writing Tupfiles with pup. Use when authoring Tupfiles, debugging build failures, working with rule syntax, variables, bang macros, groups, conditionals, or generators.
 ---
 
 # Tupfile Authoring
 
-Guide for writing Tupfiles with putup. For the full manual, see
-<https://github.com/typeless/putup/blob/main/docs/reference.md>.
+Guide for writing Tupfiles with pup. For the full manual, see
+<https://github.com/typeless/pup-build/blob/main/docs/reference.md>.
 
 ## 1. Rule Syntax
 
@@ -49,10 +49,10 @@ order-only input:
 
 ## 3. Variable Expansion -- the #1 Gotcha
 
-putup expands `$(VAR)` at parse time. Bare `$VAR` passes through to the shell.
+pup expands `$(VAR)` at parse time. Bare `$VAR` passes through to the shell.
 
 ```tup
-# $(CC) is expanded by putup; $PWD is expanded by /bin/sh
+# $(CC) is expanded by pup; $PWD is expanded by /bin/sh
 : |> $(CC) -DPREFIX=$PWD -c %f -o %o |> output.o
 ```
 
@@ -132,7 +132,7 @@ srcs-$(CONFIG_KERNEL_FS) += fs.c
 Override from the CLI:
 
 ```bash
-putup -D CC=clang -D DEBUG=y
+pup -D CC=clang -D DEBUG=y
 ```
 
 ## 6. Bang Macros
@@ -230,9 +230,9 @@ endif
 
 `ifdef NAME` / `ifndef NAME` take a bare name and test **definedness** (empty
 still counts as defined). Tupfile variables are checked first -- a deliberate
-putup extension; tup checks only `@`-variables -- then config variables:
+pup extension; tup checks only `@`-variables -- then config variables:
 `ifdef FOO` matches `CONFIG_FOO=...` in tup.config (`CONFIG_` prefix
-optional), and `putup -D FOO` (shorthand for `FOO=y`) toggles it from the
+optional), and `pup -D FOO` (shorthand for `FOO=y`) toggles it from the
 CLI.
 
 **Conditional source pattern** -- append sources guarded by config:
@@ -294,7 +294,7 @@ it does not pass a Tupfile variable's value.
 import CC=gcc
 # read $CROSS_COMPILE, default empty
 import CROSS_COMPILE=
-# pass $PKG_CONFIG_PATH from putup's environment
+# pass $PKG_CONFIG_PATH from pup's environment
 export PKG_CONFIG_PATH
 ```
 
@@ -348,22 +348,22 @@ frequently.
 
 ## 14. Debugging Build Failures
 
-**Read the first error.** putup prints errors in dependency order.
+**Read the first error.** pup prints errors in dependency order.
 Fix the first one -- later errors often cascade from it.
 
 **Parse without building** to check syntax:
 
 ```bash
-putup parse -v             # verbose: shows each Tupfile as parsed
-putup parse                # reports composability-convention violations (warnings)
-putup parse --check=error  # fail on those violations -- for CI (alias: --strict)
+pup parse -v             # verbose: shows each Tupfile as parsed
+pup parse                # reports composability-convention violations (warnings)
+pup parse --check=error  # fail on those violations -- for CI (alias: --strict)
 ```
 
 **Inspect variables:**
 
 ```bash
-putup show var CC        # see where CC was assigned and overridden
-putup show var --json    # machine-readable output
+pup show var CC        # see where CC was assigned and overridden
+pup show var --json    # machine-readable output
 ```
 
 **Common error patterns:**
@@ -372,19 +372,19 @@ putup show var --json    # machine-readable output
 |---------|-------------|
 | `command not found` | `$(CC)` undefined, or `$CC` written where `$(CC)` was meant |
 | Output written to wrong directory | Missing `cd $(TUP_VARIANT_OUTPUTDIR)` for generators |
-| `No tup.config found` | Run `putup configure` first |
+| `No tup.config found` | Run `pup configure` first |
 | Circular dependency | `<group>` references forming a loop |
 | `Failed to find directory ID for dir '...'` | An input or glob names a directory no source or rule provides; check the path, e.g. `$(S)/dir/<group>` |
-| Variable has unexpected value | Run `putup show var NAME` to see assignment history |
+| Variable has unexpected value | Run `pup show var NAME` to see assignment history |
 
 **Generate a dependency graph** to visualize the build:
 
 ```bash
-putup show graph --summary         # text overview
-putup show graph | dot -Tpng -o deps.png   # graphviz visualization
+pup show graph --summary         # text overview
+pup show graph | dot -Tpng -o deps.png   # graphviz visualization
 ```
 
-## 15. What putup Refuses
+## 15. What pup Refuses
 
 Each of these stops the parse with an error:
 
@@ -399,4 +399,4 @@ Each of these stops the parse with an error:
 | `{bin}` not last in the output list | `bin must be at the end of the output list` |
 | Output above the build root or at an absolute path | `Unable to write to a file outside of the build hierarchy: ../escape.txt` |
 
-For the full reference, see <https://github.com/typeless/putup/blob/main/docs/reference.md>.
+For the full reference, see <https://github.com/typeless/pup-build/blob/main/docs/reference.md>.

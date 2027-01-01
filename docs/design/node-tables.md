@@ -15,7 +15,7 @@ The command half of step 3 (`CommandTable`) is superseded: commands are packed r
 
 - Null build (`-n`): parse 285 ms, job list 110 ms, total 513 ms.
 - Node storage: about 0.27 MB of files (FileNode is 52 bytes) and 0.96 MB of commands (CommandNode is 272 bytes). It all fits in cache.
-- `sample` of `putup -n`, top of stack: lstat 155, StringPool::intern 88, sha256_transform 27, memset 21, stat 15. No node accessor or node scan is among the hot frames.
+- `sample` of `pup -n`, top of stack: lstat 155, StringPool::intern 88, sha256_transform 27, memset 21, stat 15. No node accessor or node scan is among the hot frames.
 
 **Consequence:** no requirement asks for column storage on speed grounds. Column storage stands on R3 and on what it removes (below). It is not claimed to make anything faster. CI metrics (parse 1547 M instructions, dry-run 2339 M) will be reported before and after, as observation.
 

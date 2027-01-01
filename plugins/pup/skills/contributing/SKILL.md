@@ -1,13 +1,13 @@
 ---
 name: contributing
-description: Contributing to putup development. Use when building putup, running tests, writing E2E tests, understanding the architecture, or following the code style.
+description: Contributing to pup development. Use when building pup, running tests, writing E2E tests, understanding the architecture, or following the code style.
 ---
 
-# Contributing to Putup
+# Contributing to Pup
 
-Putup is a build system using Tup's Tupfile syntax, written in C++20. It builds itself (self-hosting) and requires `putup` in PATH.
+Pup is a build system using Tup's Tupfile syntax, written in C++20. It builds itself (self-hosting) and requires `pup` in PATH.
 
-The repository documents each topic once; this skill points to those files (paths relative to the repository root, <https://github.com/typeless/putup>):
+The repository documents each topic once; this skill points to those files (paths relative to the repository root, <https://github.com/typeless/pup-build>):
 
 | Topic | File |
 |-------|------|
@@ -23,7 +23,7 @@ The repository documents each topic once; this skill points to those files (path
 ```bash
 make                                   # configure + build into build/
 make test                              # unit + E2E tests, run as graph rules in test/runner/
-./build/test/unit/putup_test '[tag]'   # one tag, direct
+./build/test/unit/pup_test '[tag]'   # one tag, direct
 make format && make tidy && make iwyu  # before every commit
 make spec-check                        # requirements against the test suite
 make bootstrap                         # regenerate bootstrap-linux.sh / bootstrap-macos.sh
@@ -46,10 +46,10 @@ reference. Build the same source tree with both and diff the output trees:
 ```bash
 # Same source dir, two variants — identical commands, comparable bytes
 tup variant configs/<board>.config && tup
-putup configure --config configs/<board>.config -B build-putup && putup -B build-putup
+pup configure --config configs/<board>.config -B build-pup && pup -B build-pup
 
 cd build-<board> && find . -type f | grep -v '^./\.tup' | sort > /tmp/a
-cd ../build-putup && find . -type f | grep -v '^./\.pup' | sort > /tmp/b
+cd ../build-pup && find . -type f | grep -v '^./\.pup' | sort > /tmp/b
 diff /tmp/a /tmp/b                  # same file set?
 # then cmp matching pairs for bit-identity
 ```
@@ -58,15 +58,15 @@ diff /tmp/a /tmp/b                  # same file set?
   compile dir (`DW_AT_comp_dir`), so separate checkouts differ spuriously.
 - Variant directory names leak into outputs via `%f` paths (e.g.
   `objdump -S %f` prints the input path) — normalize before diffing.
-- A stale-but-plausible output (wrong bytes, never rebuilt) means putup ran a
-  different command than tup: compare `putup show index PATTERN` against the
+- A stale-but-plausible output (wrong bytes, never rebuilt) means pup ran a
+  different command than tup: compare `pup show index PATTERN` against the
   rule to find the divergence.
 - Neutralize the environment: fix `SOURCE_DATE_EPOCH`, and defeat compiler
   caches (projects that wrap commands via `import CCACHE_EXEC=` run raw with
   `CCACHE_EXEC=` set empty).
 
 This found the conditional bang-macro scoping bug: 1830-file trees diffed in
-exactly 3 files, and the index showed putup had executed the other `ifeq`
+exactly 3 files, and the index showed pup had executed the other `ifeq`
 branch's `!hex_cat`.
 
 ## Project Structure
@@ -98,7 +98,7 @@ pup/
 
 - **No libstdc++** -- links with `-nostdlib++`; containers, strings, and callables use in-house primitives listed in `STYLE.md` (Project Primitives)
 - **Git-inspired index** -- binary format, not SQLite; SHA-256 content hashing
-- **No FUSE** -- dependencies come from Tupfile declarations plus putup's own dependency scan, which runs the compiler's `-M` and records discovered headers as implicit edges; commands that already pass `-MD` are skipped (`DESIGN.md`, Why No FUSE? and Execution Integration)
+- **No FUSE** -- dependencies come from Tupfile declarations plus pup's own dependency scan, which runs the compiler's `-M` and records discovered headers as implicit edges; commands that already pass `-MD` are skipped (`DESIGN.md`, Why No FUSE? and Execution Integration)
 - **No Lua** -- pure Tupfile syntax, no scripting extensions
 - **Result<T>** -- fallible operations return `Result<T>`; builds use `-fno-exceptions`
 - **Design coherence** -- no workarounds. If something does not fit the architecture, fix the design.

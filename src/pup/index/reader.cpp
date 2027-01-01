@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "pup/index/reader.hpp"
 #include "pup/core/expected.hpp"
@@ -85,7 +85,7 @@ auto declared_layout_fits(std::size_t file_size, RawHeader const& hdr) -> bool
 }
 
 /// The readable window is always `[min_version, INDEX_VERSION]`. It never opens upward: a record
-/// a newer putup wrote may lay its entries out in ways this one has no way to know about.
+/// a newer pup wrote may lay its entries out in ways this one has no way to know about.
 auto open_index_in_window(std::string_view path, std::uint32_t min_version) -> Result<IndexFile>
 {
     auto result = IndexFile {};

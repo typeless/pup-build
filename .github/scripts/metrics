@@ -79,7 +79,7 @@ MEMORY_COLUMNS = [
 BUMP_TOTALS = re.compile(r"^bumptotal gross (\d+) net (\d+) allocations (\d+)$", re.MULTILINE)
 COPY_TOTAL = re.compile(r"^copytotal (\d+)$", re.MULTILINE)
 
-# (tsv key, regex over `putup -n --stat` output, display label)
+# (tsv key, regex over `pup -n --stat` output, display label)
 STAT_FIELDS = [
     ("tupfiles_parsed", r"Tupfiles parsed:\s+([\d,]+)", "Tupfiles parsed"),
     ("commands_total", r"Commands:\s+([\d,]+) total", "Commands"),
@@ -98,7 +98,7 @@ STAT_FIELDS = [
 ]
 
 STAT_NOTE = (
-    "Counters from `putup -n --stat` on the fully-built gcc example (up-to-date"
+    "Counters from `pup -n --stat` on the fully-built gcc example (up-to-date"
     " dry run): deterministic work measures — a jump in commands scheduled,"
     " hash computations, or stat calls is a real behavior change, not noise."
     " Timings are the minimum over repeated runs, compared only against a"
@@ -224,9 +224,9 @@ def fmt(value, spec):
 
 def bench_workloads(args):
     return [
-        ("parse", [args.putup, "parse", "-C", args.config_dir,
+        ("parse", [args.pup, "parse", "-C", args.config_dir,
                    "-S", args.source_dir, "-B", args.build_dir]),
-        ("dry-run", [args.putup, "-n", "-C", args.config_dir,
+        ("dry-run", [args.pup, "-n", "-C", args.config_dir,
                      "-S", args.source_dir, "-B", args.build_dir,
                      f"-j{os.cpu_count()}"]),
     ]
@@ -284,7 +284,7 @@ def runner_cpu_model():
 def cmd_stat(args):
     tree_args = ["-C", args.config_dir, "-S", args.source_dir, "-B", args.build_dir]
     settle = subprocess.run(
-        [args.putup, "--stat", *tree_args], capture_output=True, text=True, check=False
+        [args.pup, "--stat", *tree_args], capture_output=True, text=True, check=False
     )
     window = re.search(r"Racy-clean window:\s+(\d+) ms", settle.stdout)
     if settle.returncode != 0 or window is None:
@@ -292,7 +292,7 @@ def cmd_stat(args):
         return 1
     time.sleep(int(window.group(1)) / 1000)
     settle = subprocess.run(
-        [args.putup, *tree_args], capture_output=True, text=True, check=False
+        [args.pup, *tree_args], capture_output=True, text=True, check=False
     )
     if settle.returncode != 0:
         sys.stderr.write(settle.stderr)
@@ -300,7 +300,7 @@ def cmd_stat(args):
     outputs = []
     for _ in range(max(1, args.runs)):
         run = subprocess.run(
-            [args.putup, "-n", "--stat", *tree_args],
+            [args.pup, "-n", "--stat", *tree_args],
             capture_output=True,
             text=True,
             check=False,
@@ -763,21 +763,21 @@ def main() -> int:
     sub = ap.add_subparsers(dest="command", required=True)
 
     bench = sub.add_parser("bench")
-    bench.add_argument("putup")
+    bench.add_argument("pup")
     bench.add_argument("config_dir")
     bench.add_argument("source_dir")
     bench.add_argument("build_dir")
     bench.set_defaults(func=cmd_bench)
 
     memory = sub.add_parser("memory")
-    memory.add_argument("putup")
+    memory.add_argument("pup")
     memory.add_argument("config_dir")
     memory.add_argument("source_dir")
     memory.add_argument("build_dir")
     memory.set_defaults(func=cmd_memory)
 
     stat = sub.add_parser("stat")
-    stat.add_argument("putup")
+    stat.add_argument("pup")
     stat.add_argument("config_dir")
     stat.add_argument("source_dir")
     stat.add_argument("build_dir")

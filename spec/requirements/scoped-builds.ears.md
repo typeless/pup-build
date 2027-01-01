@@ -36,7 +36,7 @@ What a scoped build must still see outside its scope.
 - reference: `prune_graph` and `mark_nodes` — target arguments prune the DAG after it is built from a whole-tree modify list, and marking walks incoming edges, so a file upstream of a target survives pruning whatever kind of edge reaches it
 - discharge: test "Scenario: A scoped build sees a declared input outside the scope change"
 
-While a build is restricted to a scope, putup shall detect a change to a file that a rule in that
+While a build is restricted to a scope, pup shall detect a change to a file that a rule in that
 scope declares as an input even where the file lies outside the scope, whatever kind of edge
 carries the dependency, rather than exempting out-of-scope files from the comparison except for
 the edge kinds some bypass list happens to name.
@@ -50,7 +50,7 @@ the edge kinds some bypass list happens to name.
 - discharge: test "Scenario: Out-of-tree variant build picks up out-of-scope header changes"
 - discharge: test "Scenario: Scoped rebuild after a SCOPED initial multi-scope build"
 
-While a build is restricted to one or more scopes, putup shall re-run every in-scope command that
+While a build is restricted to one or more scopes, pup shall re-run every in-scope command that
 read a header changed outside those scopes and then re-run the in-scope commands consuming those
 commands' outputs, whether the record sits in the source tree or under a build directory and
 whether the preceding build was full or itself scoped, so that neither a report of nothing to do
@@ -62,7 +62,7 @@ nor a link against the objects the edit did not reach can stand.
 - reference: upstream's comparison of a command's rendered text runs in its parser phase, which has not been read; `prune_graph` establishes only that the target arguments are applied after the DAG is built
 - discharge: test "Scenario: Tupfile changes detected regardless of scope"
 
-While a build is restricted to a scope, putup shall treat a command whose rendered text differs
+While a build is restricted to a scope, pup shall treat a command whose rendered text differs
 from the text recorded for it as changed even where the Tupfile that renders it lies outside that
 scope, rather than comparing recorded identities only for the commands the scope filter admits.
 
@@ -72,10 +72,10 @@ What a scoped build may claim when an input resolves to nothing.
 
 ### REQ-SCOPE-GHOST-HINT
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: The ghost hint offers -a only where -a could help"
 
-When a build fails on an input that no rule it parsed produces, putup shall offer `-a` only where
+When a build fails on an input that no rule it parsed produces, pup shall offer `-a` only where
 that build was restricted to targets and was not already given `-a`, and otherwise name the
 removal of the producing rule as the likely cause, rather than printing one hint that sends a
 build the remedy cannot change round the same failure.

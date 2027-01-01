@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #pragma once
 
@@ -36,7 +36,7 @@ auto check_component_dirs(
 ) -> Vec<Diagnostic>;
 
 /// Report rules that produce object files no dependency scan covers.
-/// Declining to scan is often correct — putup cannot reproduce an arbitrary command's shell
+/// Declining to scan is often correct — pup cannot reproduce an arbitrary command's shell
 /// state — but declining in silence leaves the rule's headers unrecorded (#352).
 [[nodiscard]]
 auto check_unscanned_compiles(

@@ -31,7 +31,7 @@ import CC=gcc
 import HOSTCC=gcc
 import AR=ar
 
-# Export passes putup's environment variable of that name to commands
+# Export passes pup's environment variable of that name to commands
 export HOSTCC
 
 # Flags -- use $(S) for source paths, $(B) for generated-file paths
@@ -118,7 +118,7 @@ asm_srcs += accelerated.S
 
 Scripts that use environment variables like `$srctree` need explicit
 assignment in the tup rule: `srctree=$(S) $(S)/scripts/conf ...`. `export`
-passes only putup's own environment, never a Tupfile variable.
+passes only pup's own environment, never a Tupfile variable.
 
 ## Cross-Directory Library Aggregation
 
@@ -140,10 +140,10 @@ passes only putup's own environment, never a Tupfile variable.
 ## Validation
 
 ```bash
-putup parse -v            # check syntax
-putup parse --check=error # check composability conventions (alias: --strict)
-putup                     # full build
-putup show instructions   # verify command count matches expectations
+pup parse -v            # check syntax
+pup parse --check=error # check composability conventions (alias: --strict)
+pup                     # full build
+pup show instructions   # verify command count matches expectations
 ```
 
-For the full reference, see <https://github.com/typeless/putup/blob/main/docs/reference.md>.
+For the full reference, see <https://github.com/typeless/pup-build/blob/main/docs/reference.md>.

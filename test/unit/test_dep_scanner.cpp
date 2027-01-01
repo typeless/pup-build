@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "catch_amalgamated.hpp"
 #include "pup/core/buf.hpp"
@@ -706,7 +706,7 @@ TEST_CASE("Registry generates dep rules for clang-cl", "[dep_scanner][clang_cl]"
         REQUIRE(rules[0].command == intern("clang-cl /clang:-M -Isrc foo.cpp"));
     }
 
-    SECTION("clang-cl compile that already emits a depfile putup can find gets none")
+    SECTION("clang-cl compile that already emits a depfile pup can find gets none")
     {
         auto rules = generated_for(registry,
             clang_cl_compile(2, "clang-cl /clang:-MD /clang:-MFfoo.obj.d -c foo.cpp -o foo.obj")

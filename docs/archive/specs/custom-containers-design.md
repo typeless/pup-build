@@ -35,7 +35,7 @@ No general-purpose hash table outside of `StringPool`. The directory-name revers
 
 **Raw memory, not std::vector.** Primitives own memory via `malloc`/`realloc`/`free`. This avoids circular dependency when `std::vector` is later replaced.
 
-**Two-phase lifecycle.** `reserve(n)` for upfront allocation, `compact()` for right-sizing after population. Fits putup's build-once-then-query pattern.
+**Two-phase lifecycle.** `reserve(n)` for upfront allocation, `compact()` for right-sizing after population. Fits pup's build-once-then-query pattern.
 
 **Pervasive interning.** All string storage goes through `StringPool`. Variables, paths, commands, display strings — everything becomes a `StringId`. External strings enter the system through `intern()` at the boundary and leave through `get()` at output.
 

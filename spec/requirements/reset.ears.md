@@ -15,7 +15,7 @@ governs the order it may do so in:
 
 > The record may be discarded only when the set of surviving owned files is known to be empty.
 
-A record putup cannot read makes that set unknowable; a file that could not be removed makes it
+A record pup cannot read makes that set unknowable; a file that could not be removed makes it
 known non-empty. Both keep the record. Only a pass that left nothing behind discards it. Stating
 the rule over what survives rather than over the reasons a removal failed is deliberate: a third
 reason gets a third requirement here rather than a fourth silent case in the code.
@@ -28,7 +28,7 @@ removal. Probing writability up front would replace a prediction with a guess th
 false answers.
 
 Upstream tup keeps its state in a database it deletes wholesale, and has no counterpart to a
-reset that must decide what to keep, so every requirement here is `putup-only`.
+reset that must decide what to keep, so every requirement here is `pup-only`.
 
 See `README.md` for the format and the rules that apply to every area.
 
@@ -40,28 +40,28 @@ When a reset may discard the record it is resetting.
 
 ### REQ-RESET-KEEP-UNREMOVED
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: Distcleaning keeps a record whose files it could not remove"
 - discharge: test "Scenario: Distcleaning out of tree keeps a record whose files it could not remove"
 
-If a file the record names as generated is still on disk after a reset's removal pass, then putup
+If a file the record names as generated is still on disk after a reset's removal pass, then pup
 shall keep the build record and fail without reporting the reset complete, whether or not the
 build was in tree.
 
 ### REQ-RESET-KEEP-UNREADABLE
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: Distcleaning keeps a record it cannot read and resets the rest"
 
-If a reset cannot read the build record, then putup shall keep that record and name the command
+If a reset cannot read the build record, then pup shall keep that record and name the command
 that resets the project without it, rather than removing a record whose files it could not name.
 
 ### REQ-RESET-DANGLING-SYMLINK
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: A reset removes a generated symlink whose target is gone"
 
-Where a file the record names as generated is a symlink, putup shall treat it as on disk in both
+Where a file the record names as generated is a symlink, pup shall treat it as on disk in both
 a reset's removal pass and its count of surviving files, whether or not its target exists, so a
 dangling symlink is removed rather than left behind under a record a distclean then discards.
 
@@ -71,10 +71,10 @@ What a reset may claim it removed.
 
 ### REQ-RESET-COUNT-REMOVED
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: clean does not count an empty directory it could not remove"
 
-If a reset cannot remove a directory its removal pass emptied, then putup shall report the
+If a reset cannot remove a directory its removal pass emptied, then pup shall report the
 platform's own failure message and leave that directory out of both the removed count and the
 removal announcements, rather than counting the attempt or restating the path that message
 already names.

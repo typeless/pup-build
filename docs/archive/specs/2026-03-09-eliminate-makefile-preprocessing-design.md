@@ -3,7 +3,7 @@
 ## Problem
 
 The BSP example (`examples/bsp/`) uses `Makefile.pup` as a wrapper that runs
-preprocessing steps before invoking putup. Two targets mutate the config tree
+preprocessing steps before invoking pup. Two targets mutate the config tree
 at `make` time:
 
 1. **`setup-host-configs`** — copies platform-specific `configs/host-darwin/*.config`
@@ -14,13 +14,13 @@ at `make` time:
    for assembly files, then writes `gcc/gmp/mpn/defaults.config` and appends
    MPN-dependent variables to `gcc/gmp/defaults.config`.
 
-This violates putup's design: the build system should be the single source of
+This violates pup's design: the build system should be the single source of
 truth for build logic. Preprocessing steps that mutate the config tree are
-invisible to putup's dependency tracking and make builds non-reproducible.
+invisible to pup's dependency tracking and make builds non-reproducible.
 
 ## Design Goals
 
-- **Zero preprocessing**: `putup configure && putup` is the complete build command
+- **Zero preprocessing**: `pup configure && pup` is the complete build command
 - **Config tree is immutable**: no step writes into the `-C` tree at build time
 - **Platform selection via `--config`**: the only knob for platform targeting
 - **Scoped config merging**: child `defaults.config` provides library defaults;
@@ -105,8 +105,8 @@ With preprocessing eliminated, the Makefile wrapper serves no purpose. The
 canonical build command becomes:
 
 ```bash
-putup configure --config configs/x86_64-linux.config -C . -S ../../source-root -B ../../build-gcc
-putup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
+pup configure --config configs/x86_64-linux.config -C . -S ../../source-root -B ../../build-gcc
+pup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
 ```
 
 Extract the download logic (`download-source`, `download-binutils`) into a
@@ -118,7 +118,7 @@ standalone `scripts/download-source.sh` for users who need to fetch tarballs.
 
 ### 4. Update CI
 
-Replace `make -f Makefile.pup configure` with direct putup invocations in
+Replace `make -f Makefile.pup configure` with direct pup invocations in
 `.github/workflows/ci.yml`. The `build-gcc-bsp` job becomes:
 
 ```yaml
@@ -126,10 +126,10 @@ Replace `make -f Makefile.pup configure` with direct putup invocations in
   run: cd examples/bsp && scripts/download-source.sh
 
 - name: Configure
-  run: cd examples/bsp && putup configure --config configs/x86_64-linux.config -C . -S ../../source-root -B ../../build-gcc
+  run: cd examples/bsp && pup configure --config configs/x86_64-linux.config -C . -S ../../source-root -B ../../build-gcc
 
 - name: Build
-  run: cd examples/bsp && putup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
+  run: cd examples/bsp && pup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
 ```
 
 ## File Changes
@@ -152,13 +152,13 @@ Replace `make -f Makefile.pup configure` with direct putup invocations in
 | 14 | `examples/bsp/gcc/gmp/Tupfile` | Modify — config rule computes MPN vars |
 | 15 | `examples/bsp/gcc/gmp/mpn/defaults.config` | Delete |
 | 16 | `examples/bsp/gcc/gmp/mpn/Tupfile` | Modify — config rule runs resolve-mpn.sh |
-| 17 | `.github/workflows/ci.yml` | Modify — direct putup commands |
+| 17 | `.github/workflows/ci.yml` | Modify — direct pup commands |
 | 18 | `docs/reference.md` | Modify — update Makefile.pup references |
 | 19 | `.claude/skills/gcc-example/SKILL.md` | Modify — update build commands |
 
 ## Verification
 
-1. `putup configure --config configs/x86_64-linux.config -C . -S ../../source-root -B ../../build-gcc` succeeds
-2. `putup -C . -S ../../source-root -B ../../build-gcc` builds successfully
+1. `pup configure --config configs/x86_64-linux.config -C . -S ../../source-root -B ../../build-gcc` succeeds
+2. `pup -C . -S ../../source-root -B ../../build-gcc` builds successfully
 3. CI `build-gcc-bsp` job passes
 4. Darwin cross-compile config contains all necessary overrides

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 //
 // Benchmarks for worst-case algorithmic scenarios.
 // Run with: ./build/test/unit/pup_test "[.benchmark]"

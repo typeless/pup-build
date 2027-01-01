@@ -1,22 +1,22 @@
-# Putup
+# Pup
 
 A build system using the [Tupfile](https://gittup.org/tup/) format.
 
 **Install:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/typeless/putup/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/typeless/pup-build/main/install.sh | sh
 ```
 
-> **Note:** The binary is named `putup`, but `pup` works as an alias.
+> **Note:** Up to version 3.2.1 the binary was named `putup`. `putup` still works as an alias.
 
 ```
-putup - build system using Tupfile format
+pup - build system using Tupfile format
 
-Usage: putup [OPTIONS] [TARGETS]
-       putup [OPTIONS] <command>
+Usage: pup [OPTIONS] [TARGETS]
+       pup [OPTIONS] <command>
 
-Running 'putup' executes the build. Use a command for other operations.
+Running 'pup' executes the build. Use a command for other operations.
 
 Commands:
   configure         Generate tup.config files (two-stage build)
@@ -72,10 +72,10 @@ Targets:
   build-*             (glob)        (all)       # multiple variants
 
 Examples:
-  putup                Build in-tree, or the enclosing build dir when run inside one
-  putup build-debug    Build single variant
-  putup build-*        Build all matching variants
-  putup src/lib        Scoped build (variant selection rules above apply)
+  pup                Build in-tree, or the enclosing build dir when run inside one
+  pup build-debug    Build single variant
+  pup build-*        Build all matching variants
+  pup src/lib        Scoped build (variant selection rules above apply)
 
 Environment:
   PUP_SOURCE_DIR     Source directory (overridden by -S)
@@ -86,15 +86,15 @@ Environment:
 
 ## Documentation
 
-Using putup:
+Using pup:
 
 - **[Installation](INSTALL.md)** - Install script, building from source, bootstrapping
 - **[Reference Manual](docs/reference.md)** - Commands, Tupfile syntax, configuration, build modes, troubleshooting
-- **[Compatibility](COMPATIBILITY.md)** - What putup shares with tup, where it differs, and moving from tup
+- **[Compatibility](COMPATIBILITY.md)** - What pup shares with tup, where it differs, and moving from tup
 - **[Migrating from Make/Kbuild](docs/tupfile-migration-guide.md)** - Patterns for converting an existing build to Tupfiles
 - **[Examples](examples/)** - `helloworld`, `busybox`, and `bsp` (a cross-compiling GCC toolchain)
 
-Working on putup:
+Working on pup:
 
 - **[CLAUDE.md](CLAUDE.md)** - Developer guide: building, testing, workflow
 - **[Testing](TESTING.md)** - Test workflow, tags, E2E fixtures, and coverage reports
@@ -105,20 +105,20 @@ Working on putup:
 
 ## Claude Code Plugin
 
-Putup ships a [Claude Code](https://claude.ai/code) plugin with skills for Tupfile authoring, project setup, cross-compilation, composable libraries, and contributing.
+Pup ships a [Claude Code](https://claude.ai/code) plugin with skills for Tupfile authoring, project setup, cross-compilation, composable libraries, and contributing.
 
 **For contributors** (working in this repo):
 ```bash
-claude --plugin-dir plugins/putup
+claude --plugin-dir plugins/pup
 ```
 
 **For external users** (install from marketplace):
 ```
-/plugin marketplace add typeless/putup
-/plugin install putup@typeless-putup
+/plugin marketplace add typeless/pup-build
+/plugin install pup@typeless-pup-build
 ```
 
-Skills: `/putup:tupfile-authoring`, `/putup:project-setup`, `/putup:cross-compile`, `/putup:composable-libraries`, `/putup:contributing`
+Skills: `/pup:tupfile-authoring`, `/pup:project-setup`, `/pup:cross-compile`, `/pup:composable-libraries`, `/pup:contributing`
 
 ## License
 

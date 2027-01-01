@@ -1,10 +1,10 @@
-# Putup - Developer Guide
+# Pup - Developer Guide
 
 A build system using [Tupfile](https://gittup.org/tup/) syntax.
 
 > **User Documentation**: See [docs/reference.md](docs/reference.md) for command reference, Tupfile syntax, and configuration.
 >
-> **Claude Code Plugin**: Load with `claude --plugin-dir plugins/putup` for skills on Tupfile authoring, project setup, cross-compilation, composable libraries, and contributing. External install: `/plugin marketplace add typeless/putup`.
+> **Claude Code Plugin**: Load with `claude --plugin-dir plugins/pup` for skills on Tupfile authoring, project setup, cross-compilation, composable libraries, and contributing. External install: `/plugin marketplace add typeless/pup-build`.
 
 ## Design
 
@@ -20,10 +20,10 @@ A build system using [Tupfile](https://gittup.org/tup/) syntax.
 
 ## Building & Testing
 
-Putup builds itself (self-hosting). Requires `putup` in PATH.
+Pup builds itself (self-hosting). Requires `pup` in PATH.
 
 ```bash
-make              # Configure and build (runs putup configure + putup build)
+make              # Configure and build (runs pup configure + pup build)
 make V=1          # Build with verbose output
 make test         # Run unit tests + E2E tests
 make coverage     # Build instrumented, run tests, write gcovr report (needs gcovr)
@@ -39,19 +39,19 @@ make clean        # Clean build artifacts
 make distclean    # Full reset: remove build/
 ```
 
-Or use putup directly:
+Or use pup directly:
 
 ```bash
-putup configure -B build   # Generate build/tup.config from configs/
-putup -B build             # Build
-./build/putup              # Run the built binary
+pup configure -B build   # Generate build/tup.config from configs/
+pup -B build             # Build
+./build/pup              # Run the built binary
 ```
 
 Build artifacts go to `build/`.
 
 `make iwyu` checks the sources this host compiles (from `compile_commands.json`) and every header, and fails on any file `clang-include-cleaner` cannot analyze. It runs `clang-include-cleaner-18` by default; elsewhere set the tool and its flags, e.g. on macOS `make iwyu CLANG_INCLUDE_CLEANER=$(brew --prefix llvm)/bin/clang-include-cleaner IWYU_FLAGS=--extra-arg=-isysroot$(xcrun --show-sdk-path)`.
 
-`CONFIG=<name>` selects `configs/<name>.config` at configure time (default `$(TUP_PLATFORM)`), e.g. `CONFIG=debug putup configure -B build`. The Windows binary is cross-compiled from Linux with clang-cl + lld-link against an xwin-splatted MSVC CRT + Windows SDK (`CONFIG=xwin`, requires the `XWIN_SPLAT` env var); CI runs its test binary natively on a `windows-latest` runner with the `~[e2e]~[shell]` tag filter (Wine runs the same binary locally, but is not what CI gates on). See `configs/xwin.config` and `.github/workflows/ci.yml`.
+`CONFIG=<name>` selects `configs/<name>.config` at configure time (default `$(TUP_PLATFORM)`), e.g. `CONFIG=debug pup configure -B build`. The Windows binary is cross-compiled from Linux with clang-cl + lld-link against an xwin-splatted MSVC CRT + Windows SDK (`CONFIG=xwin`, requires the `XWIN_SPLAT` env var); CI runs its test binary natively on a `windows-latest` runner with the `~[e2e]~[shell]` tag filter (Wine runs the same binary locally, but is not what CI gates on). See `configs/xwin.config` and `.github/workflows/ci.yml`.
 
 ## Testing
 
@@ -59,9 +59,9 @@ Build artifacts go to `build/`.
 
 ```bash
 make test                                 # Run all tests
-./build/test/unit/putup_test                # All tests (unit + E2E)
-./build/test/unit/putup_test -s             # Verbose output
-./build/test/unit/putup_test '[e2e]'        # Filter by tag (full tag list in TESTING.md)
+./build/test/unit/pup_test                # All tests (unit + E2E)
+./build/test/unit/pup_test -s             # Verbose output
+./build/test/unit/pup_test '[e2e]'        # Filter by tag (full tag list in TESTING.md)
 ```
 
 ## Development Workflow
@@ -79,9 +79,9 @@ This project follows **Test-Driven Development (TDD)** with **BDD-style** tests.
 
 ```bash
 # TDD cycle
-./build/test/unit/putup_test "[new_feature]"  # Run specific test (fails)
+./build/test/unit/pup_test "[new_feature]"  # Run specific test (fails)
 # ... implement ...
-./build/test/unit/putup_test "[new_feature]"  # Run again (passes)
+./build/test/unit/pup_test "[new_feature]"  # Run again (passes)
 make test                                    # Verify no regressions
 make format                                  # Format code
 make tidy                                    # Run clang-tidy

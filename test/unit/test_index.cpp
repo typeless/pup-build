@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "catch_amalgamated.hpp"
 #include "command_fixture.hpp"
@@ -1455,7 +1455,7 @@ TEST_CASE("graph-to-index roundtrip holds for randomized graphs", "[index]")
 
 namespace {
 
-/// Rewrite a serialized record's version and re-sign it, the way an older putup would have
+/// Rewrite a serialized record's version and re-sign it, the way an older pup would have
 /// written it: every version since INDEX_LAYOUT_FLOOR lays its header and file table out
 /// identically, so these bytes are what one of those really produced.
 auto stamp_version(Vec<std::byte>& bytes, std::uint32_t version) -> void
@@ -1728,7 +1728,7 @@ TEST_CASE("A name offset that wraps makes the record unreadable", "[index]")
     REQUIRE(read_prior_paths(path).kind == PriorPaths::Kind::Lost);
 }
 
-TEST_CASE("A record whose entry carries a type this putup cannot name is unreadable", "[index]")
+TEST_CASE("A record whose entry carries a type this pup cannot name is unreadable", "[index]")
 {
     auto index = Index {};
     index.add_file(FileEntry { .parent_id = 0, .type = NodeType::File, .name = intern("main.c") });
@@ -1793,7 +1793,7 @@ TEST_CASE("A record whose entry carries a node type no record ever held is unrea
     REQUIRE(read_prior_paths(path).kind == PriorPaths::Kind::Lost);
 }
 
-TEST_CASE("A record whose edge carries a link type this putup cannot name is unreadable", "[index]")
+TEST_CASE("A record whose edge carries a link type this pup cannot name is unreadable", "[index]")
 {
     auto index = Index {};
     index.add_file(FileEntry { .parent_id = 0, .type = NodeType::File, .name = intern("main.c") });
@@ -1851,7 +1851,7 @@ TEST_CASE("A record whose edge carries link type zero is unreadable", "[index]")
     REQUIRE(restored.error().code == ErrorCode::IndexDamaged);
 }
 
-TEST_CASE("A record whose entry carries a flag bit this putup cannot name is unreadable", "[index]")
+TEST_CASE("A record whose entry carries a flag bit this pup cannot name is unreadable", "[index]")
 {
     auto index = Index {};
     index.add_file(FileEntry { .parent_id = 0, .type = NodeType::File, .name = intern("main.c") });
@@ -1899,7 +1899,7 @@ TEST_CASE("A record carrying a flag bit retired since it was written stays reada
     REQUIRE(read_prior_paths(path).kind == PriorPaths::Kind::Known);
 }
 
-TEST_CASE("A record whose command carries a flag bit this putup cannot name is unreadable", "[index]")
+TEST_CASE("A record whose command carries a flag bit this pup cannot name is unreadable", "[index]")
 {
     auto index = Index {};
     index.add_file(FileEntry { .parent_id = 0, .type = NodeType::File, .name = intern("main.c") });

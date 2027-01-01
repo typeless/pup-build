@@ -1,7 +1,7 @@
 # Strict Convention Checker for Dual-Mode Composability
 
 > **Status: superseded (historical design record).** The shipped interface is
-> `putup parse --check=none|warn|error`, defaulting to `warn` (report violations
+> `pup parse --check=none|warn|error`, defaulting to `warn` (report violations
 > to stderr, exit 0); `--strict` is kept as an alias for `--check=error`.
 > Component detection also exempts the config-tree root in 3-tree builds, not
 > just the source root. See [reference.md](../../reference.md) §3.2 for current
@@ -9,11 +9,11 @@
 
 ## Goal
 
-Add `putup parse --strict` that verifies Tupfiles follow conventions guaranteeing a project can be built both standalone and as a component of a larger project.
+Add `pup parse --strict` that verifies Tupfiles follow conventions guaranteeing a project can be built both standalone and as a component of a larger project.
 
 ## Motivation
 
-A library project with proper conventions can be built independently (`cd libfoo && putup -B build`) or as part of a larger project (`cd big-project && putup -B build`) with zero Tupfile changes. The conventions rely on `?=` defaults, anchor variables, and prefixed directory variables. Violations are silent -- the project builds fine standalone but breaks when composed. `--strict` catches these violations early.
+A library project with proper conventions can be built independently (`cd libfoo && pup -B build`) or as part of a larger project (`cd big-project && pup -B build`) with zero Tupfile changes. The conventions rely on `?=` defaults, anchor variables, and prefixed directory variables. Violations are silent -- the project builds fine standalone but breaks when composed. `--strict` catches these violations early.
 
 ## Conventions Checked
 
@@ -134,7 +134,7 @@ Unit tests (pure function tests, no E2E):
 - Component dir without Tupfile.ini → Warning
 - Component dir with Tupfile.ini → no diagnostic
 
-E2E test: create a fixture that violates conventions, run `putup parse --strict`, verify exit code and stderr output.
+E2E test: create a fixture that violates conventions, run `pup parse --strict`, verify exit code and stderr output.
 
 Positive E2E test: `examples/bsp/gcc/` should pass `--strict` (after adding missing `Tupfile.ini` to sub-library dirs if needed).
 

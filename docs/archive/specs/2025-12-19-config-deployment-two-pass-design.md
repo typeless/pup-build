@@ -87,11 +87,11 @@ UBOOT_BOARD = xyz
 ## Two-Stage Build
 
 ```bash
-putup configure     # Stage 1: Execute rules that output tup.config files
-putup               # Stage 2: Normal build (configs now exist)
+pup configure     # Stage 1: Execute rules that output tup.config files
+pup               # Stage 2: Normal build (configs now exist)
 ```
 
-### `putup configure` Command
+### `pup configure` Command
 
 Dedicated command for the config generation pass:
 
@@ -102,8 +102,8 @@ Dedicated command for the config generation pass:
 
 **Why this works:**
 - Config-generating rules only use @() from root tup.config (always exists)
-- After `putup configure`, subproject tup.configs exist
-- `putup` then parses everything with proper scoped configs
+- After `pup configure`, subproject tup.configs exist
+- `pup` then parses everything with proper scoped configs
 
 **Detection heuristic:** Output path ends with `tup.config`
 
@@ -128,9 +128,9 @@ Dedicated command for the config generation pass:
 
 **Complexity:** Medium
 
-### Implemented: `putup configure` Command
+### Implemented: `pup configure` Command
 
-Shipped: `putup configure` is a real subcommand, exercised by the Makefile, CI, and the
+Shipped: `pup configure` is a real subcommand, exercised by the Makefile, CI, and the
 `[configure]` E2E tests.
 
 **Files:**
@@ -148,13 +148,13 @@ Shipped: `putup configure` is a real subcommand, exercised by the Makefile, CI, 
 **Key difference from normal build:**
 - Uses only root tup.config (ignores missing subproject configs)
 - Executes subset of rules (config-generating only)
-- Does NOT write index (avoids conflict with subsequent `putup` run)
+- Does NOT write index (avoids conflict with subsequent `pup` run)
 - Config rules always execute (typically few and fast: install, cp, cat)
 
-**What `putup` does with config rules:**
+**What `pup` does with config rules:**
 - Config-generating rules are in the graph like any other rule
-- First `putup` after `configure`: may re-run them to record in index (harmless, they're fast)
-- Subsequent `putup` runs: normal incremental logic applies
+- First `pup` after `configure`: may re-run them to record in index (harmless, they're fast)
+- Subsequent `pup` runs: normal incremental logic applies
 
 **Complexity:** Medium (filtering + partial execution)
 

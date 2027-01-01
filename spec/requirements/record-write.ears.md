@@ -19,7 +19,7 @@ is not to produce one. Content that varies run to run has no such reader-side fa
 makes every comparison of two records, and every claim that a build changed nothing, unfalsifiable.
 
 Upstream tup keeps its state in a SQLite database rather than a serialized record, so the
-byte-content properties here have no upstream counterpart and are `putup-only`; the uniqueness
+byte-content properties here have no upstream counterpart and are `pup-only`; the uniqueness
 property does, because a database schema is where upstream states it.
 
 ---
@@ -34,7 +34,7 @@ How many entries one path gets.
 - reference: upstream tup's `node` table declares `unique(dir, name)` in db.c's schema, so a directory-and-name pair names at most one node and a second insert for it is rejected by the database rather than by the walk
 - discharge: test "Scenario: A build records one entry per path"
 
-When a build writes its record, putup shall write exactly one entry per path rather than one entry
+When a build writes its record, pup shall write exactly one entry per path rather than one entry
 per directory chain that reached that path.
 
 ## Group: determinism
@@ -43,17 +43,17 @@ What the record's content is allowed to depend on.
 
 ### REQ-WRITE-SAME-TREE-SAME-SHAPE
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: Two builds of one tree record the same thing"
 
-When the same project is built twice in trees that share nothing, putup shall write records of the
+When the same project is built twice in trees that share nothing, pup shall write records of the
 same shape and size rather than recording edges in the order the jobs that produced them finished.
 
 ### REQ-WRITE-NOOP-SAYS-THE-SAME
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: Two builds of one tree record the same thing"
 
-While a build has nothing to run, putup shall write a record whose entries, edges, operands and
+While a build has nothing to run, pup shall write a record whose entries, edges, operands and
 strings say what the record it read said, rather than one that restates them as the run it did not
 need to do would have.

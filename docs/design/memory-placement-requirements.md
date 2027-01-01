@@ -4,7 +4,7 @@ Status: settled by the maintainer on 2026-12-28, under the project owner's deleg
 
 ## Problem
 
-Putup mixes several memory mechanisms: `std::make_unique`, `new[]`, `Vec` on the shared heap, `Region` tiles, packed records. No rule says which one a piece of data uses, so each site follows habit. Three harms follow: faults are possible, some memory is not reclaimed, and a reader cannot predict a placement.
+Pup mixes several memory mechanisms: `std::make_unique`, `new[]`, `Vec` on the shared heap, `Region` tiles, packed records. No rule says which one a piece of data uses, so each site follows habit. Three harms follow: faults are possible, some memory is not reclaimed, and a reader cannot predict a placement.
 
 ## Intent
 
@@ -18,17 +18,17 @@ In order of precedence. When two conflict, the earlier one wins.
 - **M2, reclamation at a named point.** The storage of each datum returns to its grantor no later than the end of an owner that the source names. The storage a program holds does not grow with the number of repetitions of a loop that its input does not bound.
 - **M3, predictable placement.** A reader knows the placement of a datum from its declaration.
 - **M4, justified and checked.** Each decision follows from properties of the data that the source shows. A tool checks conformance wherever the source text is enough to decide it; what no tool checks is listed.
-- **M5, general.** The model states no fact that only putup has. Such a fact is a parameter that the adopter supplies.
+- **M5, general.** The model states no fact that only pup has. Such a fact is a parameter that the adopter supplies.
 - **M6, measured cost.** The model adds no run-time bookkeeping (R16 f) and is judged on measured memory traffic (R14). Among mechanisms that meet M1 to M5, the order is: fewer bytes copied, then less memory held, then less code.
 
 ## World assumptions
 
 | ID | Statement | Kind | Evidence |
 |---|---|---|---|
-| W1 | One thread uses a `Pool` and its stacks | premise for every adopter | putup: no thread, mutex or atomic in `src/` or `include/` (tiled-data-stacks.md, Facts at the base) |
-| W2 | The program ends after a bounded amount of input | parameter; true of putup | putup runs one command and exits |
+| W1 | One thread uses a `Pool` and its stacks | premise for every adopter | pup: no thread, mutex or atomic in `src/` or `include/` (tiled-data-stacks.md, Facts at the base) |
+| W2 | The program ends after a bounded amount of input | parameter; true of pup | pup runs one command and exits |
 | W3 | Allocation happens before `main` and after static destruction | property of the platform | R7 |
-| W4 | Each datum has one owner, and the owner's life ends at a scope exit or at process exit | premise for every adopter; true of putup | no `shared_ptr`; inventory of the 13 `make_unique` and 2 `new[]` sites |
+| W4 | Each datum has one owner, and the owner's life ends at a scope exit or at process exit | premise for every adopter; true of pup | no `shared_ptr`; inventory of the 13 `make_unique` and 2 `new[]` sites |
 
 W4 puts shared ownership outside the model. An adopter that needs it gives the shared datum one owner that outlives every user.
 

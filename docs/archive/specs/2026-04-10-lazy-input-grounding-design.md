@@ -1,6 +1,6 @@
 # Lazy Input Grounding
 
-**Issue:** [typeless/putup#21](https://github.com/typeless/putup/issues/21)
+**Issue:** [typeless/pup-build#21](https://github.com/typeless/pup-build/issues/21)
 **Date:** 2026-04-10
 **Status:** Draft
 

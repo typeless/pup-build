@@ -1,10 +1,10 @@
-# Putup Reference Manual
+# Pup Reference Manual
 
 ## 1. Introduction
 
-### 1.1 What is Putup?
+### 1.1 What is Pup?
 
-Putup is a build system that uses [Tup's](https://gittup.org/tup/) Tupfile syntax. It provides fast incremental builds through content-based change detection (SHA-256 hashing) and a dependency graph that tracks exactly what needs to rebuild.
+Pup is a build system that uses [Tup's](https://gittup.org/tup/) Tupfile syntax. It provides fast incremental builds through content-based change detection (SHA-256 hashing) and a dependency graph that tracks exactly what needs to rebuild.
 
 Key characteristics:
 - **Compatible with Tup** - Parses existing Tupfiles without modification
@@ -15,17 +15,17 @@ Key characteristics:
 
 ### 1.2 Compatibility with Tup
 
-Putup supports the core Tupfile syntax and most tup commands. It has no FUSE sandbox, no Lua and no
+Pup supports the core Tupfile syntax and most tup commands. It has no FUSE sandbox, no Lua and no
 `run` directive, and it keeps its build record in a binary index instead of a SQLite database.
 [COMPATIBILITY.md](../COMPATIBILITY.md) lists every command and syntax feature with its status, the
-behavioural differences, and putup's extensions.
+behavioural differences, and pup's extensions.
 
 ## 2. Quick Start
 
 ### 2.1 Installation
 
 See [INSTALL.md](../INSTALL.md) for the install script, building from source, and bootstrapping
-without an existing `putup`.
+without an existing `pup`.
 
 ### 2.2 Your First Build
 
@@ -37,14 +37,14 @@ echo 'int main() { return 0; }' > main.c
 echo ': main.c |> gcc %f -o %o |> hello' > Tupfile
 touch Tupfile.ini
 
-putup configure    # Initialize (creates tup.config)
-putup              # Build
+pup configure    # Initialize (creates tup.config)
+pup              # Build
 ./hello            # Run
 ```
 
 ### 2.3 Project Structure
 
-A minimal putup project:
+A minimal pup project:
 
 ```
 project/
@@ -69,15 +69,15 @@ project/
 
 ## 3. Command Reference
 
-### 3.1 putup (build)
+### 3.1 pup (build)
 
 ```
-putup [OPTIONS] [TARGETS...]
+pup [OPTIONS] [TARGETS...]
 ```
 
 The default command. Executes the build by parsing Tupfiles, computing the dependency graph, and running commands for changed files.
 
-**Build directory selection is always explicit.** Without `-B` flags or variant targets, putup uses only unambiguous context: running from inside a build directory (any depth) selects it, and a `tup.config` at the source root means an in-tree build. Putup never adopts a build directory by scanning — if candidates exist (subdirectories with `tup.config` or `.pup/`) and none was specified, it errors and lists them as hints. This makes adopting a build directory that belongs to another project or configuration impossible.
+**Build directory selection is always explicit.** Without `-B` flags or variant targets, pup uses only unambiguous context: running from inside a build directory (any depth) selects it, and a `tup.config` at the source root means an in-tree build. Pup never adopts a build directory by scanning — if candidates exist (subdirectories with `tup.config` or `.pup/`) and none was specified, it errors and lists them as hints. This makes adopting a build directory that belongs to another project or configuration impossible.
 
 **Arguments:**
 - `TARGETS` - Optional paths to scope the build. Can be:
@@ -98,7 +98,7 @@ The default command. Executes the build by parsing Tupfiles, computing the depen
 
 **Progress Display:**
 
-During builds, putup shows ninja-style progress output on TTY terminals:
+During builds, pup shows ninja-style progress output on TTY terminals:
 
 ```
 [ 75% 45/60] src/parser.o
@@ -118,7 +118,7 @@ When stdout is not a terminal — a pipe, a file, a CI log — the in-place disp
 ```
 [.] ~33% CC src/parser.c
 [.] ~66% CC src/graph/builder.c
-[.] 100% LINK putup
+[.] 100% LINK pup
 [.] Build completed: 3 commands in 2104ms
 ```
 
@@ -126,30 +126,30 @@ When stdout is not a terminal — a pipe, a file, a CI log — the in-place disp
 
 **Examples:**
 ```bash
-putup                    # In-tree build, or the enclosing build dir when run
+pup                    # In-tree build, or the enclosing build dir when run
                          # from inside one; otherwise errors listing candidates
-putup -j8                # Build with 8 parallel jobs
-putup -v                 # Verbose build
-putup lib app            # Build only lib/ and app/ directories
-putup -n                 # Show what would be built
+pup -j8                # Build with 8 parallel jobs
+pup -v                 # Verbose build
+pup lib app            # Build only lib/ and app/ directories
+pup -n                 # Show what would be built
 
 # Path-based variant selection
-putup build-debug                  # Build single variant (path-based)
-putup build-*                      # Build all variants matching pattern
-putup build-debug build-release    # Build specific variants
-putup build-debug/src/lib          # Variant + scoped build
-putup src/lib                      # Scope applied to the selected build directory
-putup build-debug/src/lib/foo.o    # Rebuild single output file
+pup build-debug                  # Build single variant (path-based)
+pup build-*                      # Build all variants matching pattern
+pup build-debug build-release    # Build specific variants
+pup build-debug/src/lib          # Variant + scoped build
+pup src/lib                      # Scope applied to the selected build directory
+pup build-debug/src/lib/foo.o    # Rebuild single output file
 
 # Explicit -B flag (requires prior configure -B)
-putup -B build-debug               # Build specific variant
-putup -B build-debug -B build-release  # Multiple -B flags
+pup -B build-debug               # Build specific variant
+pup -B build-debug -B build-release  # Multiple -B flags
 ```
 
-### 3.2 putup parse
+### 3.2 pup parse
 
 ```
-putup parse [OPTIONS] [TARGETS...]
+pup parse [OPTIONS] [TARGETS...]
 ```
 
 Parse and validate all Tupfiles without executing any commands. Useful for checking syntax errors or seeing what would be built.
@@ -162,7 +162,7 @@ Supports path-based variant and scope selection.
 
 **Multi-Variant Support:**
 - Running from project root requires an explicit variant (path target or -B); candidates are listed as hints
-- Path-based targets: `putup parse build-debug`, `putup parse build-*`
+- Path-based targets: `pup parse build-debug`, `pup parse build-*`
 - `-B DIR` also selects a build directory explicitly
 
 **Convention checking (`--check`)**
@@ -191,20 +191,20 @@ The `--check=LEVEL` option selects how violations are handled:
 
 **Examples:**
 ```bash
-putup parse                  # Validate all Tupfiles; report violations, exit 0
-putup parse -v               # Show parsing progress
-putup parse build-debug      # Parse single variant (path-based)
-putup parse build-*          # Parse all matching variants
-putup parse build-debug/lib  # Parse scoped to lib/ directory
-putup parse --check=error    # Fail (exit non-zero) on convention violations
-putup parse --strict         # Same as --check=error
-putup parse --check=none     # Skip convention checks
+pup parse                  # Validate all Tupfiles; report violations, exit 0
+pup parse -v               # Show parsing progress
+pup parse build-debug      # Parse single variant (path-based)
+pup parse build-*          # Parse all matching variants
+pup parse build-debug/lib  # Parse scoped to lib/ directory
+pup parse --check=error    # Fail (exit non-zero) on convention violations
+pup parse --strict         # Same as --check=error
+pup parse --check=none     # Skip convention checks
 ```
 
-### 3.3 putup clean
+### 3.3 pup clean
 
 ```
-putup clean [OPTIONS] [TARGETS...]
+pup clean [OPTIONS] [TARGETS...]
 ```
 
 Remove generated output files tracked in the index. Does not remove `.pup/` or `tup.config`.
@@ -217,25 +217,25 @@ Supports path-based variant and scope selection.
 
 **Multi-Variant Support:**
 - Running from project root requires an explicit variant (path target or -B); candidates are listed as hints
-- Path-based targets: `putup clean build-debug`, `putup clean build-*`
+- Path-based targets: `pup clean build-debug`, `pup clean build-*`
 - `-B DIR` also selects a build directory explicitly
 
 **Examples:**
 ```bash
-putup clean                     # In-tree / from inside a build dir; else errors
-putup clean -n                  # Show what would be removed
-putup clean build-debug         # Clean single variant (path-based)
-putup clean build-*             # Clean all matching variants
-putup clean build-debug/src/lib # Clean scoped to src/lib
+pup clean                     # In-tree / from inside a build dir; else errors
+pup clean -n                  # Show what would be removed
+pup clean build-debug         # Clean single variant (path-based)
+pup clean build-*             # Clean all matching variants
+pup clean build-debug/src/lib # Clean scoped to src/lib
 ```
 
-### 3.4 putup distclean
+### 3.4 pup distclean
 
 ```
-putup distclean [OPTIONS] [TARGETS...]
+pup distclean [OPTIONS] [TARGETS...]
 ```
 
-Full reset: remove all generated files, the `.pup/` directory, and `tup.config`. Returns the project to a pristine state. A build record this putup cannot read is kept, because it is the only description of what the build owned and another putup may still read it — remove it with `rm -rf` once you are sure.
+Full reset: remove all generated files, the `.pup/` directory, and `tup.config`. Returns the project to a pristine state. A build record this pup cannot read is kept, because it is the only description of what the build owned and another pup may still read it — remove it with `rm -rf` once you are sure.
 Supports path-based variant selection.
 
 **Relevant Options:**
@@ -244,20 +244,20 @@ Supports path-based variant selection.
 
 **Multi-Variant Support:**
 - Running from project root requires an explicit variant (path target or -B); candidates are listed as hints
-- Path-based targets: `putup distclean build-debug`, `putup distclean build-*`
+- Path-based targets: `pup distclean build-debug`, `pup distclean build-*`
 - `-B DIR` also selects a build directory explicitly
 
 **Examples:**
 ```bash
-putup distclean             # In-tree / from inside a build dir; else errors
-putup distclean build-debug # Reset single variant (path-based)
-putup distclean build-*     # Reset all matching variants
+pup distclean             # In-tree / from inside a build dir; else errors
+pup distclean build-debug # Reset single variant (path-based)
+pup distclean build-*     # Reset all matching variants
 ```
 
-### 3.5 putup configure
+### 3.5 pup configure
 
 ```
-putup configure [OPTIONS] [TARGETS...]
+pup configure [OPTIONS] [TARGETS...]
 ```
 
 Execute only rules that output `tup.config` files. Used for two-pass config deployment workflows where config files are generated before the main build.
@@ -266,8 +266,8 @@ Execute only rules that output `tup.config` files. Used for two-pass config depl
 
 **Workflow:**
 ```bash
-putup configure    # Pass 1: Generate tup.config files
-putup              # Pass 2: Build with generated configs
+pup configure    # Pass 1: Generate tup.config files
+pup              # Pass 2: Build with generated configs
 ```
 
 **How it works:**
@@ -296,13 +296,13 @@ The `--config` option copies an existing config file to the output directory as 
 - Mixed workflows with a static root config + auto-generated subdir configs
 
 ```bash
-putup configure -B build --config configs/arm-cross.config
-putup configure -B build-debug -c debug.config
+pup configure -B build --config configs/arm-cross.config
+pup configure -B build-debug -c debug.config
 ```
 
 **Subdir config installation:**
 
-Subdirectory configs are installed via Tupfile copy rules — putup has no built-in config copying. Each subdirectory that needs a scoped `tup.config` ships a `defaults.config` alongside its Tupfile with a copy rule:
+Subdirectory configs are installed via Tupfile copy rules — pup has no built-in config copying. Each subdirectory that needs a scoped `tup.config` ships a `defaults.config` alongside its Tupfile with a copy rule:
 
 ```tup
 : defaults.config |> cp %f %o |> tup.config
@@ -312,14 +312,14 @@ At configure time, these rules are discovered and executed like any other config
 
 ```bash
 # Each subdir Tupfile has a copy rule for its defaults.config:
-putup configure --config configs/toolchain.config -C . -S ../src -B ../build
+pup configure --config configs/toolchain.config -C . -S ../src -B ../build
 #   → ../build/tup.config          (from --config)
 #   → ../build/gmp/tup.config      (from gmp/Tupfile copy rule)
 #   → ../build/mpfr/tup.config     (from mpfr/Tupfile copy rule)
 #   → ../build/mpc/tup.config      (from mpc/Tupfile copy rule)
 ```
 
-**Important:** You must run `putup configure` before `putup build`. If you skip the configure step, `putup build` will error:
+**Important:** You must run `pup configure` before `pup build`. If you skip the configure step, `pup build` will error:
 
 ```
 Error: No tup.config found. Run 'pup configure' first.
@@ -327,9 +327,9 @@ Error: No tup.config found. Run 'pup configure' first.
 
 This ensures a consistent workflow: configure sets up the build environment, then build executes.
 
-**Example: Putup's own build**
+**Example: Pup's own build**
 
-Putup uses `putup configure` for its own build. The `configs/Tupfile` generates `build/tup.config`:
+Pup uses `pup configure` for its own build. The `configs/Tupfile` generates `build/tup.config`:
 
 ```tup
 # configs/Tupfile - Generate tup.config for the variant build
@@ -341,14 +341,14 @@ import CONFIG=@(TUP_PLATFORM)
 
 Build workflow:
 ```bash
-putup configure -B build   # Generate build/tup.config from configs/linux.config (or macosx.config)
-putup -B build             # Build with generated config
+pup configure -B build   # Generate build/tup.config from configs/linux.config (or macosx.config)
+pup -B build             # Build with generated config
 ```
 
 **Selecting a config with `CONFIG=<name>`:** Set the `CONFIG` environment variable to pick any `configs/<name>.config`:
 ```bash
-CONFIG=coverage putup configure -B build-coverage   # configs/coverage.config
-CONFIG=xwin putup configure -B build-win            # configs/xwin.config (Windows cross-build)
+CONFIG=coverage pup configure -B build-coverage   # configs/coverage.config
+CONFIG=xwin pup configure -B build-win            # configs/xwin.config (Windows cross-build)
 ```
 
 **Example: Multi-project with per-directory configs**
@@ -377,10 +377,10 @@ include machine/@(MACHINE).tup
 : defconfigs/$(MACHINE)/linux.config |> install -D %f %o |> ../linux/tup.config
 ```
 
-### 3.6 putup show
+### 3.6 pup show
 
 ```
-putup show <format> [OPTIONS] [TARGETS...]
+pup show <format> [OPTIONS] [TARGETS...]
 ```
 
 Show build information in various formats. Supports path-based variant and scope selection.
@@ -395,25 +395,25 @@ Show build information in various formats. Supports path-based variant and scope
 
 **Examples with targets:**
 ```bash
-putup show graph --summary build-debug    # Single variant
-putup show compdb build-*                 # All matching variants
-putup show graph build-debug/src/lib      # Variant + scope
+pup show graph --summary build-debug    # Single variant
+pup show compdb build-*                 # All matching variants
+pup show graph build-debug/src/lib      # Variant + scope
 ```
 
 #### 3.6.1 show script
 
 ```
-putup show script > build.sh
+pup show script > build.sh
 ```
 
-Generate a shell script that runs all build commands in topological order. Useful for environments where putup isn't available or for debugging.
+Generate a shell script that runs all build commands in topological order. Useful for environments where pup isn't available or for debugging.
 
 **Output:** Shell script to stdout
 
 #### 3.6.2 show compdb
 
 ```
-putup show compdb > compile_commands.json
+pup show compdb > compile_commands.json
 ```
 
 Generate a [compilation database](https://clang.llvm.org/docs/JSONCompilationDatabase.html) for IDE integration. Works with clangd, ccls, and other tools.
@@ -422,14 +422,14 @@ Generate a [compilation database](https://clang.llvm.org/docs/JSONCompilationDat
 
 **Example usage with clangd:**
 ```bash
-putup show compdb > compile_commands.json
+pup show compdb > compile_commands.json
 # IDE now has full code intelligence
 ```
 
 #### 3.6.3 show graph
 
 ```
-putup show graph [OPTIONS]
+pup show graph [OPTIONS]
 ```
 
 Show the dependency graph for visualization or analysis.
@@ -441,19 +441,19 @@ Show the dependency graph for visualization or analysis.
 **Examples:**
 ```bash
 # Generate PNG visualization
-putup show graph | dot -Tpng -o deps.png
+pup show graph | dot -Tpng -o deps.png
 
 # Text summary
-putup show graph --summary
+pup show graph --summary
 
 # Include header dependencies
-putup show graph --all-deps | dot -Tsvg -o full-deps.svg
+pup show graph --all-deps | dot -Tsvg -o full-deps.svg
 ```
 
 #### 3.6.4 show var
 
 ```
-putup show var [NAME] [--json]
+pup show var [NAME] [--json]
 ```
 
 Show variable assignments and their history. Displays where variables are defined and modified across Tuprules.tup and Tupfile files.
@@ -483,16 +483,16 @@ Lines prefixed with `#` indicate ineffective assignments (e.g., `?=` when the va
 **Examples:**
 ```bash
 # Show all variables with history
-putup show var
+pup show var
 
 # Show specific variable
-putup show var CC
+pup show var CC
 
 # JSON output for tooling
-putup show var --json
+pup show var --json
 
 # Filter specific variable in JSON
-putup show var CFLAGS --json
+pup show var CFLAGS --json
 ```
 
 **Use cases:**
@@ -504,7 +504,7 @@ putup show var CFLAGS --json
 #### 3.6.5 show instructions
 
 ```
-putup show instructions
+pup show instructions
 ```
 
 Analyze command instruction deduplication. Shows how many unique instructions exist versus total commands, helping understand index storage efficiency.
@@ -533,7 +533,7 @@ Estimated savings: 92% (instruction + operands vs full strings)
 #### 3.6.6 show index
 
 ```
-putup show index [--summary] [PATTERN]
+pup show index [--summary] [PATTERN]
 ```
 
 Dump the on-disk `.pup/index` in a grep-friendly form. Unlike other `show` subcommands, this one bypasses Tupfile parsing and reads the index directly — useful for forensics even when the build graph is in a partially-broken state.
@@ -574,20 +574,20 @@ Commands (with implicit/sticky edges):
 **Examples:**
 ```bash
 # Full per-command dump of implicit/sticky deps
-putup show index
+pup show index
 
 # Counts only — quick health check of the index
-putup show index --summary
+pup show index --summary
 
 # Restrict the per-command listing to commands matching a substring
-putup show index main.c
-putup show index "ar rcs"
+pup show index main.c
+pup show index "ar rcs"
 ```
 
 **Use cases:**
 - Diagnose whether a header's implicit-dep edge was ever recorded (the core forensic question for transitive-dep tracking bugs).
 - Sanity-check edge counts after schema changes to the index format.
-- Inspect index contents when `putup parse` or `putup build` would otherwise fail.
+- Inspect index contents when `pup parse` or `pup build` would otherwise fail.
 
 **Note:** Requires a previously built variant; fails with `No index found` if `.pup/index` is missing.
 
@@ -622,12 +622,12 @@ putup show index "ar rcs"
 
 **`-j, --jobs N`**
 
-Controls parallel execution. Putup runs independent commands concurrently up to the specified limit.
+Controls parallel execution. Pup runs independent commands concurrently up to the specified limit.
 
 ```bash
-putup -j1      # Sequential build
-putup -j8      # 8 parallel jobs
-putup -j$(nproc)  # Use all cores (default behavior)
+pup -j1      # Sequential build
+pup -j8      # 8 parallel jobs
+pup -j$(nproc)  # Use all cores (default behavior)
 ```
 
 **`-D, --define VAR=value` (Config Override)**
@@ -635,32 +635,32 @@ putup -j$(nproc)  # Use all cores (default behavior)
 Override CONFIG_ variables from the command line without modifying tup.config files. Follows GCC/CMake conventions.
 
 ```bash
-putup -D CC=clang              # Override CONFIG_CC
-putup -D DEBUG                 # Shorthand for -D DEBUG=y
-putup -DDEBUG -DCC=clang       # GCC-style (no space)
-putup -D CFLAGS="-O0 -g"       # Values with spaces (quoted)
+pup -D CC=clang              # Override CONFIG_CC
+pup -D DEBUG                 # Shorthand for -D DEBUG=y
+pup -DDEBUG -DCC=clang       # GCC-style (no space)
+pup -D CFLAGS="-O0 -g"       # Values with spaces (quoted)
 ```
 
 The CONFIG_ prefix is optional and stripped automatically:
 
 ```bash
-putup -D CC=clang              # Sets CONFIG_CC
-putup -D CONFIG_CC=clang       # Same effect
+pup -D CC=clang              # Sets CONFIG_CC
+pup -D CONFIG_CC=clang       # Same effect
 ```
 
 CLI overrides have highest precedence, overriding values from tup.config:
 
 ```bash
 # tup.config has CONFIG_TESTS=y
-putup -D TESTS=n show script   # Generate script without tests
+pup -D TESTS=n show script   # Generate script without tests
 ```
 
 **`-S DIR` (Source Directory)**
 
-Override automatic project root detection. Useful when running putup from outside the project.
+Override automatic project root detection. Useful when running pup from outside the project.
 
 ```bash
-putup -S /path/to/project
+pup -S /path/to/project
 ```
 
 **`-C DIR` (Config Directory)**
@@ -669,11 +669,11 @@ Specify where Tupfiles live, separate from source files. Enables building third-
 
 ```bash
 # Three-tree build: source, config, and output all separate
-putup -S busybox -C config -B build
+pup -S busybox -C config -B build
 
 # Shared configs with multiple variants
-putup -S busybox -C config -B build-debug
-putup -S busybox -C config -B build-release
+pup -S busybox -C config -B build-debug
+pup -S busybox -C config -B build-release
 ```
 
 See Section 7.5 for details on three-tree builds.
@@ -683,14 +683,14 @@ See Section 7.5 for details on three-tree builds.
 Specify an out-of-tree build directory. All outputs and `.pup/` go here instead of the source tree. Can be specified multiple times to build multiple variants in parallel.
 
 ```bash
-putup -B build-release    # Build into build-release/
-putup clean -B build-release  # Clean that variant
+pup -B build-release    # Build into build-release/
+pup clean -B build-release  # Clean that variant
 
 # Multiple variants (built in parallel)
-putup -B build-debug -B build-release
+pup -B build-debug -B build-release
 ```
 
-**No implicit adoption:** Without `-B` flags or targets, putup never selects a variant by scanning. Existing variant directories (subdirs with `tup.config` or `.pup/`) are only listed as hints in the error. Run from inside the variant, or select it explicitly (path targets, a glob, or `-B`).
+**No implicit adoption:** Without `-B` flags or targets, pup never selects a variant by scanning. Existing variant directories (subdirs with `tup.config` or `.pup/`) are only listed as hints in the error. Run from inside the variant, or select it explicitly (path targets, a glob, or `-B`).
 
 **`-A, --all` vs `-a, --all-deps`**
 
@@ -700,11 +700,11 @@ These are different options:
 
 **Scoped Build Behavior (AOSP-style mm/mma):**
 
-Scoped builds always check implicit dependencies (headers discovered from `.d` files), even if those headers live outside the scoped directory. With `-a`, putup also checks explicit upstream dependencies from the build graph (libraries, generated files):
+Scoped builds always check implicit dependencies (headers discovered from `.d` files), even if those headers live outside the scoped directory. With `-a`, pup also checks explicit upstream dependencies from the build graph (libraries, generated files):
 
 ```bash
-putup lib        # check lib/ + implicit deps (headers). Like AOSP's mm
-putup -a lib     # also check explicit upstream deps (libraries). Like AOSP's mma
+pup lib        # check lib/ + implicit deps (headers). Like AOSP's mm
+pup -a lib     # also check explicit upstream deps (libraries). Like AOSP's mma
 ```
 
 **`-x, --exclude PATTERN` (Directory Exclusion)**
@@ -714,9 +714,9 @@ syntax (§6.2) and match a directory or any of its ancestors, so `tests/`
 excludes every `tests` directory in the tree.
 
 ```bash
-putup -x tests/                 # build all, skip every tests/ dir
-putup src -x 'src/tests/'       # composes with scoping
-putup -x tests/ -x 'bench*/'    # repeatable
+pup -x tests/                 # build all, skip every tests/ dir
+pup src -x 'src/tests/'       # composes with scoping
+pup -x tests/ -x 'bench*/'    # repeatable
 ```
 
 Exclusion is per-invocation and schedule-level, not discovery-level: excluded
@@ -729,17 +729,17 @@ until a build without `-x`.
 it (validation always covers the whole tree).
 
 Example: If `lib/foo.c` includes `../include/header.h` and links `../deps/libutil.a`:
-- `putup lib` — changes to `header.h` trigger rebuild (implicit dep, always checked)
-- `putup lib` — changes to `libutil.a` are ignored (explicit dep, outside scope)
-- `putup -a lib` — changes to `libutil.a` also trigger rebuild
+- `pup lib` — changes to `header.h` trigger rebuild (implicit dep, always checked)
+- `pup lib` — changes to `libutil.a` are ignored (explicit dep, outside scope)
+- `pup -a lib` — changes to `libutil.a` also trigger rebuild
 
 **`--` (End of Options)**
 
 Signals that all remaining arguments are targets, not options or commands. Useful for building directories whose names conflict with commands.
 
 ```bash
-putup -- build      # Build the 'build' directory as a target
-putup -v -- lib     # Verbose build of 'lib' directory
+pup -- build      # Build the 'build' directory as a target
+pup -v -- lib     # Verbose build of 'lib' directory
 ```
 
 ### 4.2 Environment Variables
@@ -764,13 +764,13 @@ Controls automatic header dependency discovery via `gcc -M` rules.
 
 ```bash
 # Disable implicit dependency generation
-PUP_IMPLICIT_DEPS=0 putup
+PUP_IMPLICIT_DEPS=0 pup
 
 # Enable (default)
-PUP_IMPLICIT_DEPS=1 putup
+PUP_IMPLICIT_DEPS=1 pup
 ```
 
-When enabled, putup auto-generates dependency scanning rules for C/C++ compile commands. See Section 8.2 for details.
+When enabled, pup auto-generates dependency scanning rules for C/C++ compile commands. See Section 8.2 for details.
 
 ## 5. Tupfile Syntax
 
@@ -1122,16 +1122,16 @@ Whitespace written at the ends of each side is dropped: `ifeq ($(CC), gcc)` equa
 
 `ifdef NAME` takes a bare variable name (no `$()` or `@()`) and tests *definedness*, not emptiness — a variable set to the empty string counts as defined. Two namespaces are checked in order:
 
-1. **Tupfile variables** (`$(NAME)`) — a deliberate putup extension
+1. **Tupfile variables** (`$(NAME)`) — a deliberate pup extension
 2. **Config variables** (`@(NAME)`) — tup-compatible; the `CONFIG_` prefix is optional, so `ifdef FOO` and `ifdef CONFIG_FOO` are equivalent
 
 A Tupfile variable shadows a config variable of the same name. `ifndef` negates the same lookup. Because the fallback reads tup.config definedness, a config-driven conditional can be toggled per invocation without editing any file:
 
 ```bash
-putup -D LTO        # shorthand for -D LTO=y — makes `ifdef LTO` true
+pup -D LTO        # shorthand for -D LTO=y — makes `ifdef LTO` true
 ```
 
-> ⚠️ **Differs from tup:** tup's `ifdef` checks only `@`-variables. Putup deliberately checks Tupfile variables first, so a condition can test a variable assigned earlier in the parse. Tupfiles written for tup behave identically unless a tested name is also assigned as a Tupfile variable.
+> ⚠️ **Differs from tup:** tup's `ifdef` checks only `@`-variables. Pup deliberately checks Tupfile variables first, so a condition can test a variable assigned earlier in the parse. Tupfiles written for tup behave identically unless a tested name is also assigned as a Tupfile variable.
 
 > **Note:** Clearing a config variable in a parent config (`CONFIG_FOO=`, §6.1) leaves it *defined* — `ifdef FOO` remains true.
 
@@ -1189,7 +1189,7 @@ export PKG_CONFIG_PATH
 ```
 
 Commands run with a **minimal environment**: on POSIX `PATH`, plus `HOME`,
-`TMPDIR`, `TMP` and `TEMP` when putup's own environment sets them to a non-empty
+`TMPDIR`, `TMP` and `TEMP` when pup's own environment sets them to a non-empty
 value (Windows passes `PATH` plus the system set: `SystemRoot`, `ComSpec`, `PATHEXT`, `TEMP`, `TMP`, `windir`, and
 `HOME` when set). On POSIX an unset `PATH` is replaced by `/usr/bin:/bin`, since a
 command with no `PATH` resolves no tool name at all. `HOME` is forwarded because tools
@@ -1206,7 +1206,7 @@ exported variable's **value** re-runs the affected commands even when the
 command text is unchanged. The forwarded set above is **not** recorded: a
 command whose text reads `$PATH`, `$HOME` or `$TMPDIR` sees whatever the
 invoking shell had, and changing that value alone re-runs nothing. `PATH` is the
-exception, and only by resolution, never by value: putup resolves the first word
+exception, and only by resolution, never by value: pup resolves the first word
 of every command — the first that is not a `NAME=value` assignment, and only when
 it contains no `/` — and folds that binary's path, size and mtime into the
 command's identity, so a `PATH` change that resolves `gcc` to a different
@@ -1334,20 +1334,20 @@ CONFIG_VERSION="1.0.0"
 - Values can be quoted (quotes are stripped)
 - Empty lines and comments (`#`) are ignored
 
-**`CONFIG_TRACKED_TOOLS`** (putup extension) — tool names or paths, separated by
+**`CONFIG_TRACKED_TOOLS`** (pup extension) — tool names or paths, separated by
 whitespace, whose binaries the build's outputs depend on:
 
 ```ini
 CONFIG_TRACKED_TOOLS=gcc ld ./scripts/codegen.sh
 ```
 
-Each entry is resolved (bare names through putup's own `PATH`; entries
+Each entry is resolved (bare names through pup's own `PATH`; entries
 containing `/` against the source root) and its
 `(path, size, mtime)` is folded into every command's identity. An in-place
 toolchain upgrade — same command text, same inputs, different compiler —
 then triggers a rebuild, closing the gap that command text alone cannot see.
 A missing tool records `<missing>`, so it appearing later also rebuilds.
-Putup prints a warning for each listed name that resolves to no file; on Windows a bare
+Pup prints a warning for each listed name that resolves to no file; on Windows a bare
 name resolves only when it carries its extension (`gcc.exe`).
 An entry that resolves to an output of a rule is an error in every command that parses
 the Tupfiles except `configure`: the rule that writes the file would change the
@@ -1365,9 +1365,9 @@ the same trade-off as the stat cache (§9.1).
 Config variables can be overridden from the command line using `-D`:
 
 ```bash
-putup -D CC=clang           # Override CONFIG_CC
-putup -D DEBUG=n            # Disable CONFIG_DEBUG
-putup -DDEBUG -DCC=clang    # Multiple overrides
+pup -D CC=clang           # Override CONFIG_CC
+pup -D DEBUG=n            # Disable CONFIG_DEBUG
+pup -DDEBUG -DCC=clang    # Multiple overrides
 ```
 
 CLI overrides have highest precedence and apply to all scoped configs.
@@ -1426,7 +1426,7 @@ This matches tup's fine-grained variable tracking behavior.
 
 **Scoped Config Merging:**
 
-Subdirectories can have their own `tup.config` files. When a Tupfile in `sub/` is parsed, putup collects every `tup.config` from the output root down to `sub/` and merges them. **Parent configs override child configs on collision** — the integrator always wins:
+Subdirectories can have their own `tup.config` files. When a Tupfile in `sub/` is parsed, pup collects every `tup.config` from the output root down to `sub/` and merges them. **Parent configs override child configs on collision** — the integrator always wins:
 
 ```
 build/tup.config           # Integrator overrides (highest precedence)
@@ -1507,7 +1507,7 @@ The `Tupfile.ini` file marks the project root. It's the authoritative root marke
 ```
 
 **Purpose:**
-1. **Root detection** - Putup walks up from cwd looking for `Tupfile.ini`
+1. **Root detection** - Pup walks up from cwd looking for `Tupfile.ini`
 2. **Boundary marker** - Prevents accidental builds in parent directories
 3. **Required for out-of-tree builds** - Variant directories reference the source root
 4. **Nested project boundary** - A subdirectory with its own `Tupfile.ini` is a
@@ -1532,7 +1532,7 @@ Composition is at project granularity: one reference anywhere under the nested
 root brings in its full subtree (which then builds normally). This is plain tup
 syntax — under tup, which parses everything, the same Tupfile behaves
 identically. Explicitly targeting a path inside a nested project
-(`putup build/gcc/gmp`) also overrides the pruning for that subtree.
+(`pup build/gcc/gmp`) also overrides the pruning for that subtree.
 
 See `examples/bsp/` for a working layout: `bsp/` composes the standalone
 `gcc/` project while both remain independently buildable.
@@ -1562,9 +1562,9 @@ project/
 **Usage:**
 
 ```bash
-putup                    # Build
-putup clean              # Remove outputs
-putup distclean          # Full reset
+pup                    # Build
+pup clean              # Remove outputs
+pup distclean          # Full reset
 ```
 
 **When to use:**
@@ -1587,7 +1587,7 @@ CONFIG_CFLAGS=-g -O0 -DDEBUG
 
 2. Create the variant:
 ```bash
-putup configure -B build-debug
+pup configure -B build-debug
 # Creates build-debug/ directory and build-debug/tup.config
 ```
 
@@ -1614,10 +1614,10 @@ project/
 Specify variant directories directly as targets:
 
 ```bash
-putup build-debug                  # Build single variant
-putup build-debug build-release    # Build multiple variants in parallel
-putup build-*                      # Glob pattern - all matching variants
-putup *-debug                      # Another glob pattern
+pup build-debug                  # Build single variant
+pup build-debug build-release    # Build multiple variants in parallel
+pup build-*                      # Glob pattern - all matching variants
+pup *-debug                      # Another glob pattern
 ```
 
 **Combining variants with scopes:**
@@ -1625,52 +1625,52 @@ putup *-debug                      # Another glob pattern
 Path-based targets can include both variant and scope:
 
 ```bash
-putup build-debug/src/lib          # Variant + directory scope
-putup build-*/src/lib              # Multiple variants + scope
+pup build-debug/src/lib          # Variant + directory scope
+pup build-*/src/lib              # Multiple variants + scope
 ```
 
 **Auto-detection:**
 
-When no targets are specified, putup uses only unambiguous context:
+When no targets are specified, pup uses only unambiguous context:
 
 ```bash
-putup                              # Errors if variant dirs exist but none was
+pup                              # Errors if variant dirs exist but none was
                                    # selected (candidates listed as hints)
-putup build-*                      # Builds all matching variants in parallel
-cd build-debug && putup            # Builds this variant (any depth inside it)
+pup build-*                      # Builds all matching variants in parallel
+cd build-debug && pup            # Builds this variant (any depth inside it)
 ```
 
 **The -B flag:**
 
 `-B DIR` names a build directory explicitly, and may be repeated:
-`putup -B build-debug -B build-release`. A build directory outside the source tree is named this way
-(`putup -B /tmp/mybuild`) or through `PUP_BUILD_DIR`.
+`pup -B build-debug -B build-release`. A build directory outside the source tree is named this way
+(`pup -B /tmp/mybuild`) or through `PUP_BUILD_DIR`.
 
 **Multiple variants:**
 
 ```bash
 # Create variants (directories created automatically)
-putup configure -B build-debug configs
-putup configure -B build-release configs
-putup configure -B out-arm configs
+pup configure -B build-debug configs
+pup configure -B build-release configs
+pup configure -B out-arm configs
 
 # Build variants
-putup build-debug build-release    # Explicit list
-putup build-*                      # Glob pattern
-putup -B build-debug -B build-release  # Explicit -B flag
+pup build-debug build-release    # Explicit list
+pup build-*                      # Glob pattern
+pup -B build-debug -B build-release  # Explicit -B flag
 ```
 
 **Parallel variant builds:**
 
-When more than one variant is selected (several path targets, a glob, or repeated `-B`), putup
+When more than one variant is selected (several path targets, a glob, or repeated `-B`), pup
 builds them in parallel, one child process per variant, and reports combined results. Every
 output line is prefixed with `[variant-name]`.
 
 **Cleaning variants:**
 
 ```bash
-putup clean -B build-debug      # Remove outputs only
-putup distclean -B build-debug  # Remove outputs, .pup/ and tup.config
+pup clean -B build-debug      # Remove outputs only
+pup distclean -B build-debug  # Remove outputs, .pup/ and tup.config
 ```
 
 ### 7.3 Scoped Builds
@@ -1679,7 +1679,7 @@ Limit builds to specific directories for faster iteration during development.
 
 **How scoping works:**
 
-When you run `putup` from a subdirectory, only rules affecting that directory and its children are considered:
+When you run `pup` from a subdirectory, only rules affecting that directory and its children are considered:
 
 ```
 project/
@@ -1693,7 +1693,7 @@ project/
 
 ```bash
 cd project/lib
-putup                    # Only builds lib/ outputs
+pup                    # Only builds lib/ outputs
 ```
 
 **Explicit scopes:**
@@ -1701,8 +1701,8 @@ putup                    # Only builds lib/ outputs
 Specify directories as targets:
 
 ```bash
-putup lib app            # Build lib/ and app/ only
-putup test               # Build test/ only
+pup lib app            # Build lib/ and app/ only
+pup test               # Build test/ only
 ```
 
 **Full builds:**
@@ -1711,7 +1711,7 @@ Use `-A` to ignore scoping and build everything:
 
 ```bash
 cd project/lib
-putup -A                 # Builds entire project despite cwd
+pup -A                 # Builds entire project despite cwd
 ```
 
 **Scopes with variants:**
@@ -1719,8 +1719,8 @@ putup -A                 # Builds entire project despite cwd
 Combine variant selection with directory scopes using path syntax:
 
 ```bash
-putup build-debug/lib              # Single variant, scoped to lib/
-putup build-*/lib                  # All variants, scoped to lib/
+pup build-debug/lib              # Single variant, scoped to lib/
+pup build-*/lib                  # All variants, scoped to lib/
 ```
 
 When targets specify a variant prefix (e.g., `build-debug/lib`), only that variant is built. A target without a variant prefix (e.g., `lib`) scopes whichever build directory is otherwise selected: the one enclosing the working directory, the ones named by `-B` or `PUP_BUILD_DIR`, or the in-tree build.
@@ -1731,13 +1731,13 @@ All targets must be the same type - either all have explicit variants, or none d
 
 ```bash
 # OK - all have variants
-putup build-debug/lib build-release/test
+pup build-debug/lib build-release/test
 
 # OK - none have variants (applies to all)
-putup lib test
+pup lib test
 
 # ERROR - mixing variant and non-variant targets
-putup build-debug/lib test
+pup build-debug/lib test
 ```
 
 **Scope behavior:**
@@ -1751,12 +1751,12 @@ Target a specific output file to rebuild just that file and its dependencies.
 
 **Syntax:**
 ```bash
-putup build-debug/src/lib/foo.o    # Rebuild single output
+pup build-debug/src/lib/foo.o    # Rebuild single output
 ```
 
 **How it works:**
 
-1. Putup recognizes the path as a build output (not a source file)
+1. Pup recognizes the path as a build output (not a source file)
 2. Only the command producing that output executes (if inputs changed)
 3. Dependencies are still checked and rebuilt if needed
 
@@ -1769,18 +1769,18 @@ putup build-debug/src/lib/foo.o    # Rebuild single output
 **Error cases:**
 
 ```bash
-putup src/main.c           # Error: "src/main.c is a source file, not a build output"
-putup build-debug/foo.xyz  # Error: "foo.xyz not in build graph"
+pup src/main.c           # Error: "src/main.c is a source file, not a build output"
+pup build-debug/foo.xyz  # Error: "foo.xyz not in build graph"
 ```
 
 **Use case:** During development, rebuild just the file you're working on for fast iteration:
 
 ```bash
 # Make a change to parser.cpp, rebuild just its object file
-putup build-debug/src/parser.o
+pup build-debug/src/parser.o
 
 # Run the full link step separately if needed
-putup build-debug/myapp
+pup build-debug/myapp
 ```
 
 ### 7.5 Three-Tree Builds (Out-of-Tree Configuration)
@@ -1830,7 +1830,7 @@ workspace/
 
 **Build command:**
 ```bash
-putup -S busybox -C config -B build
+pup -S busybox -C config -B build
 ```
 
 **How Paths Resolve:**
@@ -1875,10 +1875,10 @@ Same config directory can build multiple variants:
 
 ```bash
 # Debug variant
-putup -S busybox -C config -B build-debug
+pup -S busybox -C config -B build-debug
 
 # Release variant (different tup.config)
-putup -S busybox -C config -B build-release
+pup -S busybox -C config -B build-release
 ```
 
 Each variant has its own `tup.config` in its output directory.
@@ -1951,13 +1951,13 @@ S = ..     GMP_DIR = ../gmp → $(S)/$(GMP_DIR) = ../../gmp  ✓
 
 **Scoped `tup.config` defaults:** Components ship default config values in a `defaults.config` file with a Tupfile copy rule (`cp %f %o`) that installs it as `tup.config` during configure. Parent configs override child configs on collision (see §6.1 *Scoped Config Merging*).
 
-Use `putup parse --check=error` (or its alias `--strict`) to verify that component `Tuprules.tup` files follow these conventions (see §3.2 *Convention checking*). Plain `putup parse` reports the same violations as warnings without failing.
+Use `pup parse --check=error` (or its alias `--strict`) to verify that component `Tuprules.tup` files follow these conventions (see §3.2 *Convention checking*). Plain `pup parse` reports the same violations as warnings without failing.
 
 See `examples/bsp/gcc/` for a complete working example with three interdependent libraries.
 
 ## 8. Implicit Dependencies
 
-Header files included by C/C++ sources aren't listed in Tupfiles, but changes to them should trigger rebuilds. Putup tracks these "implicit dependencies" automatically.
+Header files included by C/C++ sources aren't listed in Tupfiles, but changes to them should trigger rebuilds. Pup tracks these "implicit dependencies" automatically.
 
 ### 8.1 Compiler .d Files
 
@@ -1980,7 +1980,7 @@ CFLAGS = -Wall -O2 -MD
    foo.o: foo.c include/header.h /usr/include/stdio.h
    ```
 
-2. After successful compilation, putup parses the `.d` file
+2. After successful compilation, pup parses the `.d` file
 
 3. Discovered headers stored as implicit edges in the index
 
@@ -2012,17 +2012,17 @@ The parser handles:
 
 ### 8.2 Auto-Generated Dependency Rules
 
-Putup automatically generates dependency scanning commands for C/C++ compiles (enabled by default).
+Pup automatically generates dependency scanning commands for C/C++ compiles (enabled by default).
 
 **Disabling:**
 
 ```bash
-PUP_IMPLICIT_DEPS=0 putup
+PUP_IMPLICIT_DEPS=0 pup
 ```
 
 **How it works:**
 
-1. Putup pattern-matches C/C++ compile commands
+1. Pup pattern-matches C/C++ compile commands
 
 2. Auto-generates `gcc -M` (or `clang-cl /clang:-M`) rules to discover dependencies
 
@@ -2037,7 +2037,7 @@ PUP_IMPLICIT_DEPS=0 putup
 : foo.c |> gcc -c %f -o %o |> foo.o
 ```
 
-Putup generates an internal dependency-scanning rule equivalent to:
+Pup generates an internal dependency-scanning rule equivalent to:
 ```bash
 gcc -M -MT foo.o foo.c
 ```
@@ -2071,7 +2071,7 @@ the scan itself are left out:
 
 A rule that runs several compiles in one command (`gcc -c a.c … && gcc -c b.c …`) gets
 one scan per compile, each carrying that invocation's own flags and sources. Scanning
-stops at the first invocation putup cannot reproduce from the rule's directory — a
+stops at the first invocation pup cannot reproduce from the rule's directory — a
 directory change, an environment assignment, a link, any other program — because past
 it the scan would preprocess in a state the compile never had; that invocation and
 every one after it go unscanned, and `parse` names each object they leave uncovered.
@@ -2080,7 +2080,7 @@ build's stdout rather than stderr.
 A redirection (`> log`, `2>&1`) divides no invocation, though the scan carries no flag
 from beyond it.
 
-Flags whose argument putup recognizes (GNU driver): `-I`, `-isystem`, `-iquote`,
+Flags whose argument pup recognizes (GNU driver): `-I`, `-isystem`, `-iquote`,
 `-include`, `-isysroot`, `--sysroot`, `-D`, `-U`
 
 Recognized argument flags (clang-cl): the above plus `/I`, `/imsvc`, `/external:I`,
@@ -2088,7 +2088,7 @@ Recognized argument flags (clang-cl): the above plus `/I`, `/imsvc`, `/external:
 
 Recognizing an argument means consuming it — a flag spells its argument glued on
 (`-Iinc`, `--sysroot=/opt/sys`) or as the next word (`-I inc`, `--sysroot /opt/sys`),
-and putup keeps the two forms apart so the next word is not mistaken for a source.
+and pup keeps the two forms apart so the next word is not mistaken for a source.
 Path arguments are lexically normalized; `-D` and `-U` arguments are passed through
 untouched, because a macro value is not a path. Every other flag rides along verbatim.
 
@@ -2111,7 +2111,7 @@ would re-run for ever.
 
 ## 9. Incremental Builds
 
-Putup rebuilds only what's necessary by tracking file changes and dependencies in a persistent index.
+Pup rebuilds only what's necessary by tracking file changes and dependencies in a persistent index.
 
 ### 9.1 Change Detection
 
@@ -2173,20 +2173,20 @@ SHA-256 hash, every command with its key and signature, and the edges between th
 
 The index is a *snapshot*, not a live database. Each build parses every Tupfile, compares the fresh
 graph with the previous index, runs what changed, and writes a complete new index in one atomic
-rename. The record is also what says which files putup made: stale-output cleanup (§9.3), `clean`
-and `distclean` work from it, so reset a build with `putup distclean`, not by deleting the file.
+rename. The record is also what says which files pup made: stale-output cleanup (§9.3), `clean`
+and `distclean` work from it, so reset a build with `pup distclean`, not by deleting the file.
 
-`putup show index` (§3.6) dumps the recorded dependencies. The on-disk layout and the reasons for the
+`pup show index` (§3.6) dumps the recorded dependencies. The on-disk layout and the reasons for the
 format are in the [Index Module](../DESIGN.md#index-module) section of DESIGN.md; node and link types
 are under [Core Types](../DESIGN.md#core-types).
 
 ### 9.3 Stale Output Cleanup
 
-When rules are removed or outputs change, putup automatically cleans up stale files.
+When rules are removed or outputs change, pup automatically cleans up stale files.
 
 **Detection:**
 
-During the DIFF phase, putup identifies:
+During the DIFF phase, pup identifies:
 - Commands in index but not in new DAG (rule removed)
 - Outputs in index but not in new DAG (output changed)
 
@@ -2208,13 +2208,13 @@ During the DIFF phase, putup identifies:
 : foo.c |> gcc -c %f -o %o |> foo.o
 ```
 
-Putup detects `bar.o` is stale and removes it.
+Pup detects `bar.o` is stale and removes it.
 
 **Manual cleanup:**
 
 ```bash
-putup clean              # Remove all generated files
-putup clean -n           # Dry-run: show what would be removed
+pup clean              # Remove all generated files
+pup clean -n           # Dry-run: show what would be removed
 ```
 
 ## 10. Troubleshooting
@@ -2251,7 +2251,7 @@ Build failed: Dependency cycle detected
 
 Cause: Rules create a dependency cycle.
 
-Fix: Review rules to break the cycle. Use `putup show graph` to visualize.
+Fix: Review rules to break the cycle. Use `pup show graph` to visualize.
 
 ---
 
@@ -2286,20 +2286,20 @@ Fix: Declare the bin on an earlier rule's output list in the same Tupfile. A bin
 Error: No tup.config found. Run 'pup configure' first.
 ```
 
-Cause: You ran `putup build` without first running `putup configure`.
+Cause: You ran `pup build` without first running `pup configure`.
 
-Fix: Run `putup configure` before building:
+Fix: Run `pup configure` before building:
 
 ```bash
-putup configure    # Creates tup.config (runs config rules if any)
-putup              # Build
+pup configure    # Creates tup.config (runs config rules if any)
+pup              # Build
 ```
 
 For variant builds:
 
 ```bash
-putup configure -B build-debug    # Creates build-debug/tup.config
-putup build-debug                 # Build the variant
+pup configure -B build-debug    # Creates build-debug/tup.config
+pup build-debug                 # Build the variant
 ```
 
 ---
@@ -2324,7 +2324,7 @@ output list to name what the command actually produces.
 
 Cause: Previous partial build left output file.
 
-Fix: Run `putup clean` then rebuild, or delete the output manually.
+Fix: Run `pup clean` then rebuild, or delete the output manually.
 
 ### 10.2 Diagnostic Options
 
@@ -2333,7 +2333,7 @@ Fix: Run `putup clean` then rebuild, or delete the output manually.
 Shows detailed information during build:
 
 ```bash
-putup -v
+pup -v
 ```
 
 Output includes:
@@ -2349,7 +2349,7 @@ Note: Verbose mode disables the ninja-style progress display; each command's lin
 Print commands without executing:
 
 ```bash
-putup -n
+pup -n
 ```
 
 Useful for:
@@ -2362,7 +2362,7 @@ Useful for:
 Print build statistics and performance profiling:
 
 ```bash
-putup --stat
+pup --stat
 ```
 
 Shows:
@@ -2433,38 +2433,38 @@ phase that isn't timed — read it before trusting the rest of the table.
 
 ```bash
 # Build single directory
-putup lib/
+pup lib/
 
 # Build with single job (sequential)
-putup -j1
+pup -j1
 
 # Clean and rebuild
-putup clean && putup
+pup clean && pup
 ```
 
 **Check what changed:**
 
 ```bash
 # Dry-run shows what would rebuild
-putup -n
+pup -n
 
 # Verbose shows why
-putup -v -n
+pup -v -n
 ```
 
-`putup show graph` (§3.6) prints the dependency graph as DOT or as a text summary.
+`pup show graph` (§3.6) prints the dependency graph as DOT or as a text summary.
 
 **Force full rebuild:**
 
 ```bash
-putup distclean && putup
+pup distclean && pup
 ```
 
 **Check variable expansion:**
 
 ```bash
 # Parse only, verbose
-putup parse -v
+pup parse -v
 ```
 
 ## 11. Style Guide
@@ -2646,9 +2646,9 @@ project/
 
 **Creating variants:**
 ```bash
-putup configure -B build-debug --config configs/debug.config
-putup configure -B build-release --config configs/release.config
-XWIN_SPLAT=~/.xwin/splat CONFIG=xwin putup configure -B build-win   # Windows cross-build (clang-cl + xwin)
+pup configure -B build-debug --config configs/debug.config
+pup configure -B build-release --config configs/release.config
+XWIN_SPLAT=~/.xwin/splat CONFIG=xwin pup configure -B build-win   # Windows cross-build (clang-cl + xwin)
 ```
 
 **Config file template:**
