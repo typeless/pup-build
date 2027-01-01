@@ -124,9 +124,9 @@ download() {
     output="$2"
 
     if command -v curl >/dev/null 2>&1; then
-        curl -fsSL --retry 3 --retry-delay 2 -o "${output}" "${url}"
+        curl -fsSL --retry 3 --retry-delay 2 -o "${output}" "${url}" && test -s "${output}"
     elif command -v wget >/dev/null 2>&1; then
-        wget -q --tries=3 -O "${output}" "${url}"
+        wget -q --tries=3 -O "${output}" "${url}" && test -s "${output}"
     else
         err "Neither curl nor wget found. Install one and try again."
         exit 1
