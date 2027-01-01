@@ -1,18 +1,18 @@
 ---
 name: cross-compile
-description: Cross-compilation and BSP development with putup. Use when setting up cross-compile toolchains, 3-tree builds, generator programs, config headers, multi-library BSP projects, or Windows (clang-cl + xwin) targets.
+description: Cross-compilation and BSP development with pup. Use when setting up cross-compile toolchains, 3-tree builds, generator programs, config headers, multi-library BSP projects, or Windows (clang-cl + xwin) targets.
 ---
 
-# Cross-Compilation with Putup
+# Cross-Compilation with Pup
 
-Full reference: <https://github.com/typeless/putup/blob/main/docs/reference.md>
+Full reference: <https://github.com/typeless/pup-build/blob/main/docs/reference.md>
 
 ## Three-Tree Architecture
 
 Separate source, config, and build into independent trees:
 
 ```bash
-putup -S source_dir -C config_dir -B build_dir
+pup -S source_dir -C config_dir -B build_dir
 ```
 
 | Flag | Tree    | Description                                       |
@@ -23,9 +23,9 @@ putup -S source_dir -C config_dir -B build_dir
 
 Commands run with CWD = source directory. The source tree is read-only.
 
-The root `tup.config` is read from the build tree, where `putup configure --config FILE` installs it; a `tup.config` in the config tree is ignored. Every directory holding a Tupfile must also exist in the source tree: a rule in a config-only directory fails because its CWD is missing.
+The root `tup.config` is read from the build tree, where `pup configure --config FILE` installs it; a `tup.config` in the config tree is ignored. Every directory holding a Tupfile must also exist in the source tree: a rule in a config-only directory fails because its CWD is missing.
 
-putup refuses the Tupfiles tup refuses; see "What putup refuses" in the tupfile-authoring skill.
+pup refuses the Tupfiles tup refuses; see "What pup refuses" in the tupfile-authoring skill.
 
 ### When to use each mode
 
@@ -73,18 +73,18 @@ Build with the prefix set in the environment:
 
 ```bash
 # Native build (CROSS_COMPILE defaults to empty)
-putup -B build
+pup -B build
 
 # ARM cross-compile
-CROSS_COMPILE=arm-none-eabi- putup -B build-arm
+CROSS_COMPILE=arm-none-eabi- pup -B build-arm
 
 # Override a single tool
-CROSS_COMPILE=arm-none-eabi- CC=clang putup -B build-arm-clang
+CROSS_COMPILE=arm-none-eabi- CC=clang pup -B build-arm-clang
 ```
 
 ## MSVC-ABI targets (clang-cl + xwin)
 
-The `CROSS_COMPILE`-prefix pattern is for GNU-style toolchains. Windows (MSVC ABI) targets use a different trio and flag style — see `configs/xwin.config` in the putup tree as the worked reference:
+The `CROSS_COMPILE`-prefix pattern is for GNU-style toolchains. Windows (MSVC ABI) targets use a different trio and flag style — see `configs/xwin.config` in the pup tree as the worked reference:
 
 - Compiler `clang-cl`, linker `lld-link`, archiver `llvm-lib` (not `gcc`/`ld`/`ar`).
 - `--target=x86_64-pc-windows-msvc` to select the MSVC ABI.
@@ -128,7 +128,7 @@ When `%f` paths break after cd (they were source-relative), capture CWD first:
   |> output-1.cc output-2.cc
 ```
 
-`$SRCDIR` and `$PWD` are shell variables. Bare `$` passes through putup to the shell; only `$(VAR)` is expanded by putup.
+`$SRCDIR` and `$PWD` are shell variables. Bare `$` passes through pup to the shell; only `$(VAR)` is expanded by pup.
 
 ## Host Tools
 
@@ -198,19 +198,19 @@ Generators compile with `-DGENERATOR_FILE` to gate which headers they see. Targe
 
 2. **Configure** with platform-specific config:
    ```bash
-   putup configure --config configs/x86_64-linux.config \
+   pup configure --config configs/x86_64-linux.config \
      -C . -S ../../source-root -B ../../build-gcc
    ```
    `examples/bsp/configs/` also has `darwin-x86_64-linux.config` (macOS host) and `aarch64-linux.config`.
 
 3. **Build** with parallelism:
    ```bash
-   putup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
+   pup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
    ```
 
 4. **Debug failures** by reading the first error, ignoring cascading failures. Check group deps for missing headers, check generator patterns for read-only filesystem errors.
 
-5. **Iterate** -- after editing a component's `defaults.config`, re-run `putup configure` so its copy rule reinstalls `tup.config` in the build dir; a plain build does not. After editing the platform config, re-run `putup configure --config FILE`; without `--config` the installed copy stays unchanged. Edits made directly to the build tree's `tup.config` apply on the next build.
+5. **Iterate** -- after editing a component's `defaults.config`, re-run `pup configure` so its copy rule reinstalls `tup.config` in the build dir; a plain build does not. After editing the platform config, re-run `pup configure --config FILE`; without `--config` the installed copy stays unchanged. Edits made directly to the build tree's `tup.config` apply on the next build.
 
 The GCC + binutils BSP in `examples/bsp/` is the worked example: see [references/gcc-bsp-example.md](references/gcc-bsp-example.md).
 
@@ -221,7 +221,7 @@ The GCC + binutils BSP in `examples/bsp/` is the worked example: see [references
 | `Read-only file system` | Generator writes to CWD (source dir) | cd to build dir before running |
 | `No such file or directory` (output) | Same as above | cd to build dir |
 | `undeclared` from generated header | Missing order-only group dependency | Add `\| <gen-headers>` (another directory's group: `\| $(S)/dir/<gen-headers>`) to the rule |
-| Config define missing at compile time | Edited config not installed in the build tree | Re-run `putup configure` (with `--config FILE` for the platform config) |
+| Config define missing at compile time | Edited config not installed in the build tree | Re-run `pup configure` (with `--config FILE` for the platform config) |
 | `FAILED:` with no error output, in a config-only directory | CWD is the source directory, which does not exist | Keep each Tupfile's directory present in the source tree |
 | Generator reads wrong input after cd | `%f` paths are source-relative | Capture `SRCDIR=$PWD` before cd |
 | Circular dependency on generated header | Generator depends on its own output group | Split into separate generation phases |

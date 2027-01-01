@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "catch_amalgamated.hpp"
 #include "e2e_fixture.hpp"
@@ -192,7 +192,7 @@ namespace {
 
 // A throwaway temp directory. These tests exercise the platform filesystem
 // layer directly, so they must not pull in the E2E fixture (which resolves the
-// putup binary and aborts when it is absent, e.g. on the Windows test runner).
+// pup binary and aborts when it is absent, e.g. on the Windows test runner).
 class TempDir {
 public:
     explicit TempDir(std::string_view name)

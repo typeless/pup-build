@@ -7,7 +7,7 @@ import sys
 import textwrap
 import xml.parsers.expat as expat
 
-SYSTEM = "putup"
+SYSTEM = "pup"
 
 EARS_PATTERNS = [
     ("complex", rf"^While (?P<state>.+?), when (?P<trigger>.+?), {SYSTEM} shall (?P<response>.+)$"),
@@ -22,7 +22,7 @@ STEP_ORDER = [("state", "Given"), ("feature", "Given"), ("condition", "Given"), 
 
 KNOWN_LEGS = ("record", "compare", "route", "invariant")
 KNOWN_FIELDS = ("leg", "conformance", "reference", "discharge", "gap")
-CONFORMANCE_VALUES = ("tup-conformant", "deliberate-deviation", "putup-only", "unclassified")
+CONFORMANCE_VALUES = ("tup-conformant", "deliberate-deviation", "pup-only", "unclassified")
 CONFORMANCE_NEEDING_REFERENCE = ("tup-conformant", "deliberate-deviation", "unclassified")
 MULTI_VALUED = ("discharge",)
 

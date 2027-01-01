@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "pup/cli/config_commands.hpp"
 #include "pup/core/global_pool.hpp"

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 // Total replacement of the global allocation functions on the MSVC static
 // CRT (linked instead of throw_stubs.cpp, which serves the -nostdlib++
@@ -8,7 +8,7 @@
 // our operator new corrupts the CRT heap. The pup_ov_* counters exist so
 // tests can prove each variant class resolves to this TU.
 
-// Guarded rather than left to the build system alone: `putup show compdb`
+// Guarded rather than left to the build system alone: `pup show compdb`
 // also lists rules from untaken conditional branches, so Linux tooling
 // (clang-tidy) would otherwise try to compile this MSVC-only TU.
 #ifdef _WIN32

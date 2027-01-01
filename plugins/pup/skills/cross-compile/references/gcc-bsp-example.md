@@ -1,15 +1,15 @@
 # GCC BSP Example
 
-Reference for the `examples/bsp/gcc/` directory, which builds GCC and binutils from source using putup in 3-tree mode.
+Reference for the `examples/bsp/gcc/` directory, which builds GCC and binutils from source using pup in 3-tree mode.
 
 ## Build Command
 
 ```bash
 cd /path/to/pup/examples/bsp && \
   scripts/download-source.sh ../../source-root && \
-  putup configure --config configs/x86_64-linux.config \
+  pup configure --config configs/x86_64-linux.config \
     -C . -S ../../source-root -B ../../build-gcc && \
-  putup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
+  pup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
 ```
 
 On a macOS host use `configs/darwin-x86_64-linux.config`.
@@ -170,5 +170,5 @@ The DIR vars are set in three layers. The BSP root `Tuprules.tup` force-sets the
    - `uchar` not declared -- remove `CONFIG_HAVE_UCHAR` from tup.config
    - `register_operand` undeclared -- `tm_p.h` is missing `#include "tm-preds.h"`
 4. Fix the Tupfile or tup.config
-5. If a `defaults.config` changed, re-run `putup configure`; if the platform config changed, re-run it with `--config`
+5. If a `defaults.config` changed, re-run `pup configure`; if the platform config changed, re-run it with `--config`
 6. Rebuild and repeat

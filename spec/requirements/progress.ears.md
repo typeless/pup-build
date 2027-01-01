@@ -22,7 +22,7 @@ of a compile. See `README.md` for the format and the rules that apply to every a
 - discharge: test "Scenario: A failing build whose output is not a terminal prints no progress counter"
 - discharge: test "Scenario: A configure whose output is not a terminal prints no progress counter"
 
-While its standard output is not a terminal, putup shall report no progress counter.
+While its standard output is not a terminal, pup shall report no progress counter.
 
 ### REQ-PROG-PERCENT
 
@@ -33,7 +33,7 @@ While its standard output is not a terminal, putup shall report no progress coun
 - discharge: test "render_result prefixes a finished command with the percent complete"
 - discharge: test "render_result without a known total is the text alone"
 
-While its standard output is not a terminal, putup shall prefix each result line with the share
+While its standard output is not a terminal, pup shall prefix each result line with the share
 of the commands this run schedules that have finished.
 
 ## Group: results
@@ -43,12 +43,12 @@ What a run reports as each command finishes.
 ### REQ-PROG-RESULT
 
 - conformance: tup-conformant
-- reference: upstream prints one newline-terminated line per finished command, naming it by its display, or by its command under --verbose (tup `show_result`); upstream starts a success line with one space, the width of the `* ` that marks its error line (tup `progress.c` `show_result`), and putup omits it because its failure line is `FAILED: ` (REQ-DISP-FAIL), leaving nothing to align with
+- reference: upstream prints one newline-terminated line per finished command, naming it by its display, or by its command under --verbose (tup `show_result`); upstream starts a success line with one space, the width of the `* ` that marks its error line (tup `progress.c` `show_result`), and pup omits it because its failure line is `FAILED: ` (REQ-DISP-FAIL), leaving nothing to align with
 - discharge: test "Scenario: A build whose output is not a terminal names each command it runs with its percent complete"
 - discharge: test "Scenario: A rule's display text stands in for the command in build output"
 - discharge: test "Scenario: A configure whose output is not a terminal prints no progress counter"
 
-When a command succeeds, putup shall write one line to standard output that names it.
+When a command succeeds, pup shall write one line to standard output that names it.
 
 ### REQ-PROG-QUIET
 
@@ -57,7 +57,7 @@ When a command succeeds, putup shall write one line to standard output that name
 - discharge: test "Scenario: A build whose output is not a terminal names each command it runs with its percent complete"
 - discharge: test "Scenario: A successful command's output appears under the line that names it"
 
-Where `--quiet` is given, putup shall write no result line for a successful command that wrote no
+Where `--quiet` is given, pup shall write no result line for a successful command that wrote no
 output.
 
 ### REQ-PROG-OUTPUT
@@ -66,35 +66,35 @@ output.
 - reference: upstream writes a successful command's captured output to stdout after its result line (tup `display_output` with `iserr` 0, called from `updater.c`)
 - discharge: test "Scenario: A successful command's output appears under the line that names it"
 
-When a successful command wrote output, putup shall write that output to standard output directly
+When a successful command wrote output, pup shall write that output to standard output directly
 under the command's result line.
 
 ### REQ-PROG-OUTPUT-VERBATIM
 
 - conformance: deliberate-deviation
-- reference: upstream copies the command's output file to the terminal byte for byte (tup `display_output`); putup prefixes each line with its variant (REQ-PROG-VARIANT-LINE-WHOLE), so a command's output is attributable when variants build at once. putup captured the two streams apart and added a separator between them and a newline after them, which printed blank lines inside a failure report
+- reference: upstream copies the command's output file to the terminal byte for byte (tup `display_output`); pup prefixes each line with its variant (REQ-PROG-VARIANT-LINE-WHOLE), so a command's output is attributable when variants build at once. pup captured the two streams apart and added a separator between them and a newline after them, which printed blank lines inside a failure report
 - discharge: test "Scenario: A successful command's output appears under the line that names it"
 - discharge: test "Scenario: A failed command's output follows its FAILED line without blank lines"
 
-When putup writes a command's output, putup shall write each line the command wrote once, adding
+When pup writes a command's output, pup shall write each line the command wrote once, adding
 only the `[variant] ` prefix and a newline its last line lacks.
 
 ### REQ-PROG-SCAN-READ
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: A dep scan's rule is read, not printed"
 
-When a dependency scan succeeds, putup shall read the rule it printed as dependencies rather than
+When a dependency scan succeeds, pup shall read the rule it printed as dependencies rather than
 write it as the scan's output.
 
 ## Group: parallel-variants
 
 ### REQ-PROG-VARIANT-LINE-WHOLE
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: Variants built in parallel write each prefixed line whole"
 - discharge: test "Scenario: Variants built in parallel keep each command's output under its own line"
 
-When putup builds more than one variant at once, putup shall write each line a variant emits, its
+When pup builds more than one variant at once, pup shall write each line a variant emits, its
 `[variant] ` prefix included, in one write, so that no line carries another variant's prefix or
 loses its own; a command's result or failure line and the output under it go out in one write.

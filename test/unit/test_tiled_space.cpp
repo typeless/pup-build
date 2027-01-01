@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Putup authors
+// Copyright (c) 2026 Pup authors
 
 #include "catch_amalgamated.hpp"
 #include "tiled/layout.hpp"
@@ -18,7 +18,7 @@ using tiled::Tile;
 
 namespace {
 
-constexpr auto putup_like = Layout {
+constexpr auto pup_like = Layout {
     .root_log2 = 47,
     .image_nodes = { { 0, 33 }, { std::uint64_t { 1 } << 46, 46 } },
     .base = std::uint64_t { 1 } << 45,
@@ -66,19 +66,19 @@ TEST_CASE("SpaceStorage can be neither copied nor moved", "[tiled][space]")
 
 TEST_CASE("Layout validity is checked at compile time", "[tiled][space]")
 {
-    STATIC_REQUIRE(tiled::is_valid(putup_like));
+    STATIC_REQUIRE(tiled::is_valid(pup_like));
     STATIC_REQUIRE(tiled::is_valid(test_layout));
 
-    STATIC_REQUIRE_FALSE(tiled::is_valid(with(putup_like, [](Layout& l) { l.root_log2 = 64; })));
-    STATIC_REQUIRE_FALSE(tiled::is_valid(with(putup_like, [](Layout& l) { l.heap_log2 = 44; })));
-    STATIC_REQUIRE_FALSE(tiled::is_valid(with(putup_like, [](Layout& l) { l.heap_log2 = 23; })));
-    STATIC_REQUIRE_FALSE(tiled::is_valid(with(putup_like, [](Layout& l) { l.min_tile_log2 = 45; })));
-    STATIC_REQUIRE_FALSE(tiled::is_valid(with(putup_like, [](Layout& l) { l.base += std::uint64_t { 1 } << 43; })));
-    STATIC_REQUIRE_FALSE(tiled::is_valid(with(putup_like, [](Layout& l) { l.base = std::uint64_t { 1 } << 47; })));
-    STATIC_REQUIRE_FALSE(tiled::is_valid(with(putup_like, [](Layout& l) { l.image_nodes[0].base = 4096; })));
-    STATIC_REQUIRE_FALSE(tiled::is_valid(with(putup_like, [](Layout& l) { l.image_nodes[1] = { std::uint64_t { 1 } << 47, 47 }; })));
-    STATIC_REQUIRE_FALSE(tiled::is_valid(with(putup_like, [](Layout& l) { l.image_nodes[1] = { std::uint64_t { 1 } << 45, 45 }; })));
-    STATIC_REQUIRE_FALSE(tiled::is_valid(with(putup_like, [](Layout& l) { l.image_nodes[0] = { 0, 46 }; })));
+    STATIC_REQUIRE_FALSE(tiled::is_valid(with(pup_like, [](Layout& l) { l.root_log2 = 64; })));
+    STATIC_REQUIRE_FALSE(tiled::is_valid(with(pup_like, [](Layout& l) { l.heap_log2 = 44; })));
+    STATIC_REQUIRE_FALSE(tiled::is_valid(with(pup_like, [](Layout& l) { l.heap_log2 = 23; })));
+    STATIC_REQUIRE_FALSE(tiled::is_valid(with(pup_like, [](Layout& l) { l.min_tile_log2 = 45; })));
+    STATIC_REQUIRE_FALSE(tiled::is_valid(with(pup_like, [](Layout& l) { l.base += std::uint64_t { 1 } << 43; })));
+    STATIC_REQUIRE_FALSE(tiled::is_valid(with(pup_like, [](Layout& l) { l.base = std::uint64_t { 1 } << 47; })));
+    STATIC_REQUIRE_FALSE(tiled::is_valid(with(pup_like, [](Layout& l) { l.image_nodes[0].base = 4096; })));
+    STATIC_REQUIRE_FALSE(tiled::is_valid(with(pup_like, [](Layout& l) { l.image_nodes[1] = { std::uint64_t { 1 } << 47, 47 }; })));
+    STATIC_REQUIRE_FALSE(tiled::is_valid(with(pup_like, [](Layout& l) { l.image_nodes[1] = { std::uint64_t { 1 } << 45, 45 }; })));
+    STATIC_REQUIRE_FALSE(tiled::is_valid(with(pup_like, [](Layout& l) { l.image_nodes[0] = { 0, 46 }; })));
 }
 
 TEST_CASE("SpaceStorage realizes one pool at the declared base", "[tiled][space]")

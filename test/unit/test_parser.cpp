@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "catch_amalgamated.hpp"
 #include "pup/core/global_pool.hpp"
@@ -571,7 +571,7 @@ TEST_CASE("Parser export/import", "[parser]")
     }
 }
 
-TEST_CASE("No export or import names a variable putup reserves for itself", "[parser]")
+TEST_CASE("No export or import names a variable pup reserves for itself", "[parser]")
 {
     for (int byte = 1; byte < 256; ++byte) {
         auto const lead = static_cast<char>(byte);

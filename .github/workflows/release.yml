@@ -16,16 +16,16 @@ jobs:
       - name: Bootstrap build
         run: ./bootstrap-linux.sh
       - name: Run tests
-        run: ./build/test/unit/putup_test
+        run: ./build/test/unit/pup_test
       - name: Strip binary
-        run: strip build/putup
+        run: strip build/pup
       - name: Rename artifact
-        run: mv build/putup putup-linux-x86_64
+        run: mv build/pup pup-linux-x86_64
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: putup-linux-x86_64
-          path: putup-linux-x86_64
+          name: pup-linux-x86_64
+          path: pup-linux-x86_64
 
   build-macos:
     runs-on: macos-latest
@@ -34,30 +34,30 @@ jobs:
       - name: Bootstrap build
         run: ./bootstrap-macos.sh
       - name: Run tests
-        run: ./build/test/unit/putup_test
+        run: ./build/test/unit/pup_test
       - name: Strip binary
-        run: strip build/putup
+        run: strip build/pup
       - name: Rename artifact
-        run: mv build/putup putup-macos-arm64
+        run: mv build/pup pup-macos-arm64
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: putup-macos-arm64
-          path: putup-macos-arm64
+          name: pup-macos-arm64
+          path: pup-macos-arm64
 
   # Windows x86_64 is cross-compiled from Linux with clang-cl + xwin (MSVC ABI),
-  # driven by the native Linux putup; the tests run natively in the test-windows job.
+  # driven by the native Linux pup; the tests run natively in the test-windows job.
   build-windows:
     needs: build-linux
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Download Linux putup (cross-build driver)
+      - name: Download Linux pup (cross-build driver)
         uses: actions/download-artifact@v4
         with:
-          name: putup-linux-x86_64
+          name: pup-linux-x86_64
       - name: Fix permissions
-        run: chmod +x putup-linux-x86_64
+        run: chmod +x pup-linux-x86_64
       - name: Install clang-cl toolchain
         run: |
           sudo apt-get update
@@ -69,23 +69,23 @@ jobs:
         run: |
           curl -fsSL https://github.com/Jake-Shadle/xwin/releases/download/0.10.0/xwin-0.10.0-x86_64-unknown-linux-musl.tar.gz | tar -xz
           ./xwin-*/xwin --accept-license --arch x86_64 splat --output "$HOME/.xwin/splat"
-      - name: Cross-build putup.exe
+      - name: Cross-build pup.exe
         run: |
           export XWIN_SPLAT="$HOME/.xwin/splat"
-          CONFIG=xwin ./putup-linux-x86_64 configure -B build-win
-          CONFIG=xwin ./putup-linux-x86_64 -B build-win
+          CONFIG=xwin ./pup-linux-x86_64 configure -B build-win
+          CONFIG=xwin ./pup-linux-x86_64 -B build-win
       - name: Rename artifact
-        run: mv build-win/putup.exe putup-windows-x86_64.exe
+        run: mv build-win/pup.exe pup-windows-x86_64.exe
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: putup-windows-x86_64.exe
-          path: putup-windows-x86_64.exe
+          name: pup-windows-x86_64.exe
+          path: pup-windows-x86_64.exe
       - name: Upload Windows test binary
         uses: actions/upload-artifact@v4
         with:
-          name: putup-test-windows
-          path: build-win/test/unit/putup_test.exe
+          name: pup-test-windows
+          path: build-win/test/unit/pup_test.exe
 
   # Run the cross-built Windows test binary natively before publishing.
   test-windows:
@@ -96,12 +96,12 @@ jobs:
       - name: Download Windows test binary
         uses: actions/download-artifact@v4
         with:
-          name: putup-test-windows
+          name: pup-test-windows
       - name: Run tests
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Recurse -Filter putup_test.exe | Select-Object -First 1
-          if (-not $exe) { throw "putup_test.exe not found in artifact" }
+          $exe = Get-ChildItem -Recurse -Filter pup_test.exe | Select-Object -First 1
+          if (-not $exe) { throw "pup_test.exe not found in artifact" }
           Write-Host "Running $($exe.FullName)"
           & $exe.FullName "~[e2e]~[shell]"
           exit $LASTEXITCODE
@@ -116,17 +116,17 @@ jobs:
       - name: Generate checksums
         run: |
           sha256sum \
-            putup-linux-x86_64/putup-linux-x86_64 \
-            putup-macos-arm64/putup-macos-arm64 \
-            putup-windows-x86_64.exe/putup-windows-x86_64.exe \
+            pup-linux-x86_64/pup-linux-x86_64 \
+            pup-macos-arm64/pup-macos-arm64 \
+            pup-windows-x86_64.exe/pup-windows-x86_64.exe \
             | sed 's|[^ ]*/||' > sha256sums.txt
           cat sha256sums.txt
       - name: Create release
         uses: softprops/action-gh-release@v1
         with:
           files: |
-            putup-linux-x86_64/putup-linux-x86_64
-            putup-macos-arm64/putup-macos-arm64
-            putup-windows-x86_64.exe/putup-windows-x86_64.exe
+            pup-linux-x86_64/pup-linux-x86_64
+            pup-macos-arm64/pup-macos-arm64
+            pup-windows-x86_64.exe/pup-windows-x86_64.exe
             sha256sums.txt
           generate_release_notes: true

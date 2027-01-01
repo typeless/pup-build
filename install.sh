@@ -1,14 +1,17 @@
 #!/bin/sh
-# Install script for putup — a build system using Tupfile syntax.
-# Usage: curl -fsSL https://raw.githubusercontent.com/typeless/putup/main/install.sh | sh
+# Install script for pup — a build system using Tupfile syntax.
+# Usage: curl -fsSL https://raw.githubusercontent.com/typeless/pup-build/main/install.sh | sh
 #
 # Options (environment variables):
-#   PUTUP_VERSION=v2.1.0          Install a specific version (default: latest)
-#   PUTUP_INSTALL_DIR=/usr/local/bin  Install to a custom directory (default: ~/.local/bin)
+#   PUP_VERSION=v2.1.0          Install a specific version (default: latest)
+#   PUP_INSTALL_DIR=/usr/local/bin  Install to a custom directory (default: ~/.local/bin)
 
 set -eu
 
-GITHUB_REPO="typeless/putup"
+PUP_VERSION="${PUP_VERSION:-${PUTUP_VERSION:-}}"
+PUP_INSTALL_DIR="${PUP_INSTALL_DIR:-${PUTUP_INSTALL_DIR:-}}"
+
+GITHUB_REPO="typeless/pup-build"
 BASE_URL="https://github.com/${GITHUB_REPO}"
 
 # --- Output helpers ---
@@ -33,8 +36,8 @@ success() { printf "${GREEN}done${RESET}  %s\n" "$*"; }
 
 check_root() {
     if test "$(id -u)" -eq 0; then
-        warn "Running as root. putup installs to ~/.local/bin by default (no root needed)."
-        warn "Set PUTUP_INSTALL_DIR=/usr/local/bin if you intend a system-wide install."
+        warn "Running as root. pup installs to ~/.local/bin by default (no root needed)."
+        warn "Set PUP_INSTALL_DIR=/usr/local/bin if you intend a system-wide install."
     fi
 }
 
@@ -47,7 +50,7 @@ detect_platform() {
     case "${OS}" in
         Linux)
             case "${ARCH}" in
-                x86_64)  BINARY_NAME="putup-linux-x86_64" ;;
+                x86_64)  BINARY_NAME="pup-linux-x86_64" ;;
                 aarch64) err "Linux arm64/aarch64 binaries are not yet available."
                          err "Build from source: ${BASE_URL}/blob/main/INSTALL.md"
                          exit 1 ;;
@@ -57,7 +60,7 @@ detect_platform() {
             ;;
         Darwin)
             case "${ARCH}" in
-                arm64)   BINARY_NAME="putup-macos-arm64" ;;
+                arm64)   BINARY_NAME="pup-macos-arm64" ;;
                 x86_64)  err "Intel Mac (x86_64) binaries are not available."
                          err "Only Apple Silicon (arm64) is supported."
                          exit 1 ;;
@@ -67,7 +70,7 @@ detect_platform() {
             ;;
         MINGW*|MSYS*|CYGWIN*)
             case "${ARCH}" in
-                x86_64)  BINARY_NAME="putup-windows-x86_64.exe" ;;
+                x86_64)  BINARY_NAME="pup-windows-x86_64.exe" ;;
                 *)       err "Unsupported Windows architecture: ${ARCH}"
                          exit 1 ;;
             esac
@@ -85,8 +88,8 @@ detect_platform() {
 # --- Version resolution ---
 
 resolve_version() {
-    if test -n "${PUTUP_VERSION:-}"; then
-        VERSION="${PUTUP_VERSION}"
+    if test -n "${PUP_VERSION:-}"; then
+        VERSION="${PUP_VERSION}"
         case "${VERSION}" in
             v*) ;;
             *)  VERSION="v${VERSION}" ;;
@@ -100,7 +103,7 @@ resolve_version() {
     if ! download "https://api.github.com/repos/${GITHUB_REPO}/releases/latest" "${tmpversion}" 2>/dev/null; then
         rm -f "${tmpversion}"
         err "Failed to query GitHub API for latest release."
-        err "Set PUTUP_VERSION=vX.Y.Z to skip the API query."
+        err "Set PUP_VERSION=vX.Y.Z to skip the API query."
         err "Or build from source: ${BASE_URL}/blob/main/INSTALL.md"
         exit 1
     fi
@@ -150,17 +153,17 @@ compute_sha256() {
 # --- Main ---
 
 main() {
-    printf "\n${BOLD}putup installer${RESET}\n\n"
+    printf "\n${BOLD}pup installer${RESET}\n\n"
 
     check_root
     detect_platform
     resolve_version
 
-    INSTALL_DIR="${PUTUP_INSTALL_DIR:-${HOME:?HOME is not set. Use PUTUP_INSTALL_DIR to specify an install location.}/.local/bin}"
+    INSTALL_DIR="${PUP_INSTALL_DIR:-${HOME:?HOME is not set. Use PUP_INSTALL_DIR to specify an install location.}/.local/bin}"
     mkdir -p "${INSTALL_DIR}"
 
     RELEASE_URL="${BASE_URL}/releases/download/${VERSION}"
-    tmpdir=$(mktemp -d 2>/dev/null || { t="/tmp/putup-install-$$"; mkdir -p "$t"; echo "$t"; })
+    tmpdir=$(mktemp -d 2>/dev/null || { t="/tmp/pup-install-$$"; mkdir -p "$t"; echo "$t"; })
     trap 'rm -rf "${tmpdir}"' EXIT INT TERM
 
     # Download checksums (non-fatal if missing)
@@ -168,6 +171,10 @@ main() {
     if ! download "${RELEASE_URL}/sha256sums.txt" "${tmpdir}/sha256sums.txt" 2>/dev/null; then
         warn "Checksums not available for this release. Skipping verification."
         SKIP_CHECKSUM=1
+    fi
+
+    if grep -qs " putup-${BINARY_NAME#pup-}\$" "${tmpdir}/sha256sums.txt"; then
+        BINARY_NAME="putup-${BINARY_NAME#pup-}"
     fi
 
     # Download binary
@@ -205,18 +212,19 @@ main() {
     # Install binary (use .exe on Windows)
     case "${OS}" in
         MINGW*|MSYS*|CYGWIN*)
-            EXE_NAME="putup.exe"
-            ALIAS_NAME="pup.exe"
+            EXE_NAME="pup.exe"
+            ALIAS_NAME="putup.exe"
             ;;
         *)
-            EXE_NAME="putup"
-            ALIAS_NAME="pup"
+            EXE_NAME="pup"
+            ALIAS_NAME="putup"
             ;;
     esac
 
+    rm -f "${INSTALL_DIR}/${EXE_NAME}"
     install -m 755 "${tmpdir}/${BINARY_NAME}" "${INSTALL_DIR}/${EXE_NAME}"
 
-    # Create pup symlink/copy
+    # Create putup symlink/copy
     ln -sf "${EXE_NAME}" "${INSTALL_DIR}/${ALIAS_NAME}" 2>/dev/null \
         || cp "${INSTALL_DIR}/${EXE_NAME}" "${INSTALL_DIR}/${ALIAS_NAME}"
 
@@ -246,7 +254,7 @@ main() {
     esac
 
     printf "\n${BOLD}Get started:${RESET}\n"
-    printf "  putup --help\n"
+    printf "  pup --help\n"
     printf "  ${CYAN}${BASE_URL}/blob/main/docs/reference.md${RESET}\n\n"
 }
 

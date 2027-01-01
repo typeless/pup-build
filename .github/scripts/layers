@@ -7,7 +7,7 @@ LOW_PLATFORM = ("pup/platform/vm.hpp", "pup/platform/env.hpp", "pup/platform/str
 
 RULES = [
     (
-        "tiled includes no putup header",
+        "tiled includes no pup header",
         re.compile(r"^(include|src)/tiled/"),
         lambda header: False,
     ),
@@ -22,7 +22,7 @@ RULES = [
         lambda header: header != "pup/platform/vm.hpp",
     ),
     (
-        "the platform headers vm, env and stream include no other putup header",
+        "the platform headers vm, env and stream include no other pup header",
         re.compile(r"^include/(" + "|".join(re.escape(h) for h in LOW_PLATFORM) + r")$"),
         lambda header: header in LOW_PLATFORM,
     ),

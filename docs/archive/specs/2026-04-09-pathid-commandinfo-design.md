@@ -1,6 +1,6 @@
 # Thread PathId Through CommandInfo and Scanner Registries
 
-**Issue:** [typeless/putup#20](https://github.com/typeless/putup/issues/20)
+**Issue:** [typeless/pup-build#20](https://github.com/typeless/pup-build/issues/20)
 **Date:** 2026-04-09
 **Status:** Approved
 

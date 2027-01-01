@@ -1,5 +1,5 @@
 ---
-# clang-tidy configuration for putup
+# clang-tidy configuration for pup
 #
 # Approach: allowlist high-value checks, skip expensive analysis families.
 # Modeled after DuckDB (allowlist + cherry-pick) and Ladybird (no clang-analyzer

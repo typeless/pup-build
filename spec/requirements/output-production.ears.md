@@ -14,7 +14,7 @@ symptom appears at whichever consumer reads it next — a rule that never ran wr
 an error about a file it does not own (issue #415).
 
 Upstream sees the writes themselves, through FUSE, which lets it answer a wider question:
-every write is classified, so a file written but never declared is an error there too. putup
+every write is classified, so a file written but never declared is an error there too. pup
 has no FUSE and asks the narrower question this area states — the declared paths are known
 before the command runs, so a stat of each after it exits settles it. The narrowing is real
 and is recorded on the requirement: a stat cannot distinguish an output never written from one
@@ -34,10 +34,10 @@ Whether the files a rule declares exist once its command has exited.
 ### REQ-OUTPUT-PRODUCED
 
 - conformance: tup-conformant
-- reference: upstream reports `tup error: Expected to write to file '...'` from `src/tup/db.c` (cited in issue #415, not read here); the outcome matches, the mechanism does not — tup observes the write through FUSE where putup stats the declared path after the command exits, which narrows it three ways: an output written and then removed is indistinguishable from one never written; a directory created at the declared path satisfies it; and a symlink counts as written whether or not its target exists, on POSIX through `lstat` and on Windows through `GetFileAttributesW`, which answers for the reparse point, as tup does, whose `tup_fs_symlink` (`server/fuse_fs.c`) creates a command's symlink at its output (#376)
+- reference: upstream reports `tup error: Expected to write to file '...'` from `src/tup/db.c` (cited in issue #415, not read here); the outcome matches, the mechanism does not — tup observes the write through FUSE where pup stats the declared path after the command exits, which narrows it three ways: an output written and then removed is indistinguishable from one never written; a directory created at the declared path satisfies it; and a symlink counts as written whether or not its target exists, on POSIX through `lstat` and on Windows through `GetFileAttributesW`, which answers for the reparse point, as tup does, whose `tup_fs_symlink` (`server/fuse_fs.c`) creates a command's symlink at its output (#376)
 - discharge: test "Scenario: A command that creates none of its declared outputs names every one of them"
 - discharge: test "Scenario: A command that writes only some of its declared outputs fails the build"
 - discharge: test "Scenario: A command may write a symlink whose target does not exist"
 
-If a command exits successfully without creating every file it declares as an output, then putup
+If a command exits successfully without creating every file it declares as an output, then pup
 shall fail that command and name each declared output that does not exist.

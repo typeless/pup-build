@@ -28,15 +28,15 @@ Two rules restrict use:
 
 ## Parameters the adopter supplies
 
-| Parameter | Putup's value |
+| Parameter | Pup's value |
 |---|---|
 | Owner of the shared stack | the process (allowed by W2) |
 | Spill limit | 16 KiB (tiled-data-stacks.md, D10) |
-| The container types in the "Declared as" column | putup's |
+| The container types in the "Declared as" column | pup's |
 
 An adopter without W2 gives the shared stack a shorter-lived owner, such as one request, and the stack returns whole when that owner ends. `tiled` offers `Tile`, `Stack` and `PackedStore`. It offers no process-wide heap; the shared stack and `operator new` stay on the client's side, as `mem/bump_alloc` does now.
 
-## Verdicts for putup
+## Verdicts for pup
 
 Sites that stay as they are:
 
@@ -45,7 +45,7 @@ Sites that stay as they are:
 | `BuildContext::Impl`, `Scheduler::Impl`, `MappedFile::Impl` | P3 | hidden types |
 | Dependency scanners in the registry | P3 | erased type; at most one object for each scanner kind |
 | `Function` | P3 | a callable above 32 bytes stays on the shared stack. The input bounds their number, so S5 holds |
-| `Statement` nodes in the AST | P3 | recursive: a `Conditional` holds lists of `Statement`. 182 nodes, 61152 bytes in `putup parse`. The measurement under Alternatives confirms the rule |
+| `Statement` nodes in the AST | P3 | recursive: a `Conditional` holds lists of `Statement`. 182 nodes, 61152 bytes in `pup parse`. The measurement under Alternatives confirms the rule |
 | `Index::files_`, `commands_`, `edges_`, `entry.hpp:250-252` | P6 | sequences with one holder each; above the spill limit each has a tile of its own |
 
 Sites that change:
@@ -77,7 +77,7 @@ Measured 2026-12-28 on macOS arm64 with a scratch build of 97012088 that adds co
 
 | Workload | Heap top at exit | Blocks returned from the top | Blocks buried when released | Bytes buried |
 |---|---|---|---|---|
-| `putup parse` | 575408 | 3603 | 6571 | 481213 |
+| `pup parse` | 575408 | 3603 | 6571 | 481213 |
 | clean build | 2884564 | 15284 | 9151 | 2784537 |
 | null build | 701824 | 4943 | 7995 | 607532 |
 | header-edit rebuild | 4209932 | 263165 | 258288 | 4110032 |
@@ -104,7 +104,7 @@ C4: a header-edit rebuild makes 521856 allocations, and 248904 of them, 1992400 
 | Free lists on the shared stack, so that any block returns when its owner dies | M6: run-time bookkeeping on every release, to recover at most 4.1 MB in the measured runs |
 | Scope marks that rewind the shared stack | M1: a value moved out of the scope becomes a use after release, and the C++ compiler does not check it |
 | A tile for every `Vec` | D10 settled this: small blocks waste committed memory |
-| `Vec<Statement>` by value | M6: prototyped. In two runs on one tree, `putup parse` copied 164772 → 228228 bytes and the heap top rose 631456 → 678512. That tree had changed since the table above, so compare only this pair |
+| `Vec<Statement>` by value | M6: prototyped. In two runs on one tree, `pup parse` copied 164772 → 228228 bytes and the heap top rose 631456 → 678512. That tree had changed since the table above, so compare only this pair |
 | No `unique_ptr` at all | M6 (less code): the hidden types would need full definitions in headers or new storage types, and no fault or return point changes |
 | Constant scanner objects; returning `Function` blocks early | no requirement asks for either |
 

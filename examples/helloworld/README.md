@@ -5,7 +5,7 @@ Minimal single-file C project.
 ## Build
 
 ```bash
-putup configure -B build
-putup -B build
+pup configure -B build
+pup -B build
 ./build/hello
 ```

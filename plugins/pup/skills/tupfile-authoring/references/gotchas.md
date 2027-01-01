@@ -7,7 +7,7 @@ and corrected code.
 
 | Mistake | Symptom | Fix |
 |---------|---------|-----|
-| `$VAR` instead of `$(VAR)` | Variable not expanded; shell gets literal `$VAR` | Use `$(VAR)` for putup variables |
+| `$VAR` instead of `$(VAR)` | Variable not expanded; shell gets literal `$VAR` | Use `$(VAR)` for pup variables |
 | Caret flags `^c TEXT^` | Parse error: `Caret flags are not supported` | Put a space after the opening `^` |
 | `=` instead of `?=` in component Tuprules.tup | Overrides integrator's value; `--check=error` fails for S and B, warns for CC, AR | Use `?=` for S, B, CC, AR in components |
 | Missing `include_rules` | Bang macros and shared variables undefined | Add `include_rules` at top of every Tupfile |
@@ -27,7 +27,7 @@ and corrected code.
 # WRONG -- $CC is a shell variable (probably empty)
 : foo.c |> $CC -c %f -o %o |> foo.o
 
-# RIGHT -- $(CC) is expanded by putup at parse time
+# RIGHT -- $(CC) is expanded by pup at parse time
 : foo.c |> $(CC) -c %f -o %o |> foo.o
 ```
 
@@ -76,7 +76,7 @@ S ?= $(TUP_CWD)
 CC ?= gcc
 ```
 
-Run `putup parse` to see these. `putup parse --check=error` (alias `--strict`) fails on `S` and `B`; `CC`, `AR` and the other toolchain variables stay warnings.
+Run `pup parse` to see these. `pup parse --check=error` (alias `--strict`) fails on `S` and `B`; `CC`, `AR` and the other toolchain variables stay warnings.
 
 ### Config Variable Access
 
@@ -135,7 +135,7 @@ endif
 ### GNU Make Functions Expand to Empty
 
 Tupfiles ported from Make often carry Make function calls. Neither tup nor
-putup supports them -- they parse as unknown variables and expand to empty
+pup supports them -- they parse as unknown variables and expand to empty
 without any error:
 
 ```tup
@@ -165,4 +165,4 @@ convention. `$(CONFIG_VAR)` is more explicit for conditional source lists;
 `@(VAR)` is more concise for value access. The kernel-style convention uses
 `@(VAR)` for values and `$(CONFIG_VAR)` for conditionals.
 
-For the full reference, see <https://github.com/typeless/putup/blob/main/docs/reference.md>.
+For the full reference, see <https://github.com/typeless/pup-build/blob/main/docs/reference.md>.

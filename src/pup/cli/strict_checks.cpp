@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #include "pup/cli/strict_checks.hpp"
 #include "pup/cli/context.hpp"
@@ -197,7 +197,7 @@ auto check_unscanned_compiles(
             }
 
             auto buf = Buf {};
-            buf.fmt("no dependency scan for '{}': no compile putup can reproduce writes '{}', so "
+            buf.fmt("no dependency scan for '{}': no compile pup can reproduce writes '{}', so "
                     "any header that object's compile reads goes unrecorded. Harmless if it "
                     "preprocesses none — an assembler, a copy, a partial link.",
                     pool.get(object),

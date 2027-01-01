@@ -1,11 +1,11 @@
 ---
-description: Migrate a Make/Kbuild project to putup Tupfiles
+description: Migrate a Make/Kbuild project to pup Tupfiles
 argument-hint: <directory>
 ---
 
 # Migrate Makefile to Tupfiles
 
-Guide the user through converting a Make/Kbuild project to putup Tupfiles.
+Guide the user through converting a Make/Kbuild project to pup Tupfiles.
 
 ## Process
 
@@ -34,8 +34,8 @@ Guide the user through converting a Make/Kbuild project to putup Tupfiles.
 
 4. **Handle special cases:**
    - Assembly files: separate `!as` bang macro with appropriate flags
-   - Generated headers: the `!gen-config` pattern (`putup:cross-compile` skill, "Config Headers" section) or explicit rules with `<gen-headers>` group
-   - Negative conditionals: putup supports `ifneq` directly — write `ifneq (@(CONFIG),y)` (parens required); no `ifdef/else` rewrite needed. See the `putup:tupfile-authoring` migration patterns.
+   - Generated headers: the `!gen-config` pattern (`pup:cross-compile` skill, "Config Headers" section) or explicit rules with `<gen-headers>` group
+   - Negative conditionals: pup supports `ifneq` directly — write `ifneq (@(CONFIG),y)` (parens required); no `ifdef/else` rewrite needed. See the `pup:tupfile-authoring` migration patterns.
    - Recursive make: each subdirectory becomes a separate Tupfile
 
 5. **Create Tuprules.tup template:**
@@ -52,9 +52,9 @@ Guide the user through converting a Make/Kbuild project to putup Tupfiles.
    !cxx = |> ^ CXX %b^ $(CXX) $(CXXFLAGS) -c %f -o %o |> %B.o
    ```
 
-6. **Validate** by running `putup parse -v` and fixing any errors.
+6. **Validate** by running `pup parse -v` and fixing any errors.
 
-7. **Report** what was converted, what needs manual attention (assembly, complex generators, recursive make), and suggest next steps (variant builds, `putup configure`).
+7. **Report** what was converted, what needs manual attention (assembly, complex generators, recursive make), and suggest next steps (variant builds, `pup configure`).
 
 ## Important notes
 
@@ -62,4 +62,4 @@ Guide the user through converting a Make/Kbuild project to putup Tupfiles.
 - Use `srcs-@(CONFIG)` pattern for conditional compilation
 - Config variables need `CONFIG_` prefix in tup.config but are accessed via `@(VAR)` (without prefix)
 - Order-only groups `<gen-headers>` ensure generated files are built before consumers
-- For detailed patterns, see the `putup:tupfile-authoring` skill
+- For detailed patterns, see the `pup:tupfile-authoring` skill

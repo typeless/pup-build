@@ -23,7 +23,7 @@ Upstream tup has variants and solves the same identity problem, by mirroring the
 the variant directory as database entries that carry a `srcid` back to their source entry. It does
 not have this area's other two shapes: a build root outside the tup hierarchy (`variant_add` names
 a variant directory by its entry under the tup root), and a configuration tree separate from the
-source tree. Requirements about those are `putup-only`.
+source tree. Requirements about those are `pup-only`.
 
 See `README.md` for the format and the rules that apply to every area.
 
@@ -36,23 +36,23 @@ Which node a path spelled in a Tupfile names, when more than one spelling reache
 ### REQ-VARIANT-NAME-IS-A-FILE
 
 - conformance: tup-conformant
-- reference: upstream parents a configuration variable's node under the `tup.config` node itself rather than under its directory - `tup_db_get_tup_config_tent` finds or creates that node, `tup_db_read_vars` passes it down, and `add_var` creates the variable under it - so under tup's `unique(dir, name)` key a configuration variable and a source file can never collide; putup reaches the same disjointness by refusing a path to any node type that names none (`is_path_addressable`), because putup's path namespace is lexical and a parent alone would leave the collision spellable
+- reference: upstream parents a configuration variable's node under the `tup.config` node itself rather than under its directory - `tup_db_get_tup_config_tent` finds or creates that node, `tup_db_read_vars` passes it down, and `add_var` creates the variable under it - so under tup's `unique(dir, name)` key a configuration variable and a source file can never collide; pup reaches the same disjointness by refusing a path to any node type that names none (`is_path_addressable`), because pup's path namespace is lexical and a parent alone would leave the collision spellable
 - discharge: test "Scenario: A config variable does not hide a source file of the same name"
 - discharge: test "Scenario: A config variable does not capture a rule's input in an out-of-tree build"
 - discharge: test "Scenario: A config variable does not hide a discovered header of the same name"
 - discharge: test "Scenario: A config variable does not hide a source file a glob matches"
 
-When a rule names an input, a glob matches a name, or a dep scan discovers one, putup shall
+When a rule names an input, a glob matches a name, or a dep scan discovers one, pup shall
 resolve that name to the file on disk rather than to a configuration variable that shares it.
 
 ### REQ-VARIANT-OUTPUT-NODE
 
 - conformance: tup-conformant
-- reference: upstream parses each Tupfile against the variant's own directory entry (`parse` sets `tf.variant` from `tup_entry_variant` before `parse_tupfile` runs, `src/tup/parser.c`), so a rule's outputs are created under the variant directory rather than at the source spelling, and a variant entry reaches its source counterpart through `srcid` (`variant_get_srctent`, `variant_tent_to_srctent`, `src/tup/variant.c`) instead of a second entry; putup carries the same rule with paths grounded at the build root rather than with mirrored database entries
+- reference: upstream parses each Tupfile against the variant's own directory entry (`parse` sets `tf.variant` from `tup_entry_variant` before `parse_tupfile` runs, `src/tup/parser.c`), so a rule's outputs are created under the variant directory rather than at the source spelling, and a variant entry reaches its source counterpart through `srcid` (`variant_get_srctent`, `variant_tent_to_srctent`, `src/tup/variant.c`) instead of a second entry; pup carries the same rule with paths grounded at the build root rather than with mirrored database entries
 - discharge: test "Scenario: Variant outputs are automatically mapped to build directory"
 - discharge: test "Scenario: Order-only deps on generated outputs resolve correctly in variants"
 
-Where a build writes outside the source tree, putup shall represent a rule's output and every
+Where a build writes outside the source tree, pup shall represent a rule's output and every
 reference to it, spelled source-relative or build-relative, as one node under the build root.
 
 ### REQ-VARIANT-UNRESOLVED-UPGRADE
@@ -62,24 +62,24 @@ reference to it, spelled source-relative or build-relative, as one node under th
 - discharge: test "Scenario: Cross-directory regular inputs work in variant builds"
 
 When a directory parsed before its producer references a file a later-parsed directory generates,
-putup shall keep the edges recorded against the unresolved reference by changing that node in place
+pup shall keep the edges recorded against the unresolved reference by changing that node in place
 once it becomes the generated file, rather than by creating a second node for the producer.
 
 ### REQ-VARIANT-BUILD-ROOT-DEPTH
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: Cross-project order-only dependency resolution"
 
 Where a reference to the build root is written from a subdirectory so that it carries fewer parent
-elements than the build root's own name, putup shall resolve it to the generated file the producing
+elements than the build root's own name, pup shall resolve it to the generated file the producing
 rule declared rather than by comparing the two chains of parent elements as text.
 
 ### REQ-VARIANT-RECORD-SPELLING
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: Sibling directory inputs work with incremental variant builds"
 
-putup shall derive a cross-directory input's spelling in the build record with the derivation the
+pup shall derive a cross-directory input's spelling in the build record with the derivation the
 build graph uses, rather than with a second derivation that renders a parent reference differently.
 
 ## Group: roots
@@ -88,8 +88,8 @@ Which of the three roots a path is resolved against.
 
 ### REQ-VARIANT-GLOB-ROOT
 
-- conformance: putup-only
+- conformance: pup-only
 - discharge: test "Scenario: Config tree inside source tree"
 
-Where the configuration root lies inside the source root, putup shall expand a rule's globs against
+Where the configuration root lies inside the source root, pup shall expand a rule's globs against
 the source root rather than against the configuration root.

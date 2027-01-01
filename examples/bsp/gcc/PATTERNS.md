@@ -1,6 +1,6 @@
-# Putup Patterns for Large Multi-Library Projects
+# Pup Patterns for Large Multi-Library Projects
 
-Lessons learned building GCC cc1 with putup in 3-tree mode (`-C config -S source -B build`).
+Lessons learned building GCC cc1 with pup in 3-tree mode (`-C config -S source -B build`).
 
 ## 3-Tree Variable Resolution
 
@@ -34,7 +34,7 @@ Each library generates `config.h` from its subdir's `tup.config`. The common pat
 ```
 
 This works in both modes:
-- **Standalone** (`cd gmp && putup`): `$(B)` = variant output root, `$(LIBRARY_DIR)` = `.`, path = `variant/./tup.config`
+- **Standalone** (`cd gmp && pup`): `$(B)` = variant output root, `$(LIBRARY_DIR)` = `.`, path = `variant/./tup.config`
 - **Composed** (root build): `$(B)` = build root, `$(LIBRARY_DIR)` = `gmp`, path = `build_root/gmp/tup.config`
 
 ## Config-Tree Files as Inputs
@@ -68,7 +68,7 @@ Tup only expands `$(VAR)` and `@(VAR)` patterns. Bare `$var` is passed through t
 
 ## Configure-Generated Wrappers
 
-GCC's autoconf generates several wrapper headers. In putup builds, generate them as rules:
+GCC's autoconf generates several wrapper headers. In pup builds, generate them as rules:
 
 | Header | Content | Used by |
 |--------|---------|---------|

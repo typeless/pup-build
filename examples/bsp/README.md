@@ -1,6 +1,6 @@
 # BSP — Board Support Package Example
 
-A complete cross-compiler toolchain built from source using putup.
+A complete cross-compiler toolchain built from source using pup.
 Demonstrates multi-tarball, multi-package builds with 3-tree mode (`-C`, `-S`, `-B`).
 
 ## Packages
@@ -58,14 +58,14 @@ cd examples/bsp
 scripts/download-source.sh ../../source-root
 
 # Configure + build (native x86-64 Linux)
-putup configure --config configs/x86_64-linux.config \
+pup configure --config configs/x86_64-linux.config \
     -C . -S ../../source-root -B ../../build-gcc
-putup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
+pup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
 
 # Cross-compile (macOS host → x86-64 Linux target)
-putup configure --config configs/darwin-x86_64-linux.config \
+pup configure --config configs/darwin-x86_64-linux.config \
     -C . -S ../../source-root -B ../../build-gcc
-putup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
+pup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
 ```
 
 ## Scoped Builds
@@ -74,13 +74,13 @@ Build individual packages without rebuilding everything:
 
 ```bash
 # Just binutils
-putup -C . -S ../../source-root -B ../../build-gcc binutils/
+pup -C . -S ../../source-root -B ../../build-gcc binutils/
 
 # Just the GCC compiler (assuming libraries are already built)
-putup -C . -S ../../source-root -B ../../build-gcc gcc/gcc/
+pup -C . -S ../../source-root -B ../../build-gcc gcc/gcc/
 
 # Just GMP
-putup -C . -S ../../source-root -B ../../build-gcc gcc/gmp/
+pup -C . -S ../../source-root -B ../../build-gcc gcc/gmp/
 ```
 
 ## Standalone Mode
@@ -95,8 +95,8 @@ is skipped entirely.
 ```bash
 # Build just the GCC group (standalone)
 cd gcc
-putup configure -S /path/to/gcc-15.2.0 -B /path/to/build
-putup -S /path/to/gcc-15.2.0 -B /path/to/build
+pup configure -S /path/to/gcc-15.2.0 -B /path/to/build
+pup -S /path/to/gcc-15.2.0 -B /path/to/build
 ```
 
 ## Build Commands
@@ -104,10 +104,10 @@ putup -S /path/to/gcc-15.2.0 -B /path/to/build
 | Command | Description |
 |---------|-------------|
 | `scripts/download-source.sh [SRCDIR]` | Download GCC + binutils tarballs |
-| `putup configure --config configs/<platform>.config -C . -S <src> -B <build>` | Configure |
-| `putup -C . -S <src> -B <build> -j$(nproc)` | Build |
-| `putup clean -C . -S <src> -B <build>` | Clean build artifacts |
-| `putup distclean -C . -S <src> -B <build>` | Full clean (remove build directory) |
+| `pup configure --config configs/<platform>.config -C . -S <src> -B <build>` | Configure |
+| `pup -C . -S <src> -B <build> -j$(nproc)` | Build |
+| `pup clean -C . -S <src> -B <build>` | Clean build artifacts |
+| `pup distclean -C . -S <src> -B <build>` | Full clean (remove build directory) |
 
 **Platform configs:** `configs/x86_64-linux.config`, `configs/darwin-x86_64-linux.config`
 
@@ -133,5 +133,5 @@ putup -S /path/to/gcc-15.2.0 -B /path/to/build
 
 ## Known Limitations
 
-- putup `create_directories` crashes on symlinks in source tree
+- pup `create_directories` crashes on symlinks in source tree
 - busybox and helloworld live at `examples/` (outside BSP scan tree)

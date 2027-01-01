@@ -2,11 +2,11 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
-**Goal:** Remove all preprocessing from the BSP example so `putup configure && putup` is the complete build — no Makefile wrapper, no external scripts mutating the config tree.
+**Goal:** Remove all preprocessing from the BSP example so `pup configure && pup` is the complete build — no Makefile wrapper, no external scripts mutating the config tree.
 
 **Architecture:** Two Makefile preprocessing steps (`setup-host-configs`, `resolve-mpn`) become Tupfile-driven. Darwin configs use per-library `ifeq` selection. MPN source resolution becomes a config-generating rule. `Makefile.pup` is deleted; download logic moves to a standalone script.
 
-**Tech Stack:** Tupfile rules, shell scripts, putup config-generating rules, CI YAML.
+**Tech Stack:** Tupfile rules, shell scripts, pup config-generating rules, CI YAML.
 
 **Design doc:** `docs/plans/2026-03-09-eliminate-makefile-preprocessing-design.md`
 
@@ -87,7 +87,7 @@ Add libbacktrace override and update comments. The file should become:
 # GCC Libraries - macOS host, x86-64 Linux target (cross-compiler)
 #
 # Usage:
-#   putup configure --config configs/darwin-x86_64-linux.config \
+#   pup configure --config configs/darwin-x86_64-linux.config \
 #     -C . -S ../../source-root -B ../../build-gcc
 #
 # Builds cc1 on macOS (Apple Silicon) that generates x86_64 Linux code.
@@ -145,7 +145,7 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>"
 
 The `resolve-mpn` Makefile target runs `scripts/resolve-mpn.sh` as a preprocessing step to generate `gcc/gmp/mpn/defaults.config` and append MPN-dependent lines to `gcc/gmp/defaults.config`. This becomes Tupfile-driven.
 
-**Key insight:** During `putup configure`, only the root `tup.config` is active for `@()` variable resolution. So `CONFIG_MPN_CPU` must be in the root platform config for the config-generating rules to read it.
+**Key insight:** During `pup configure`, only the root `tup.config` is active for `@()` variable resolution. So `CONFIG_MPN_CPU` must be in the root platform config for the config-generating rules to read it.
 
 **Files:**
 - Modify: `examples/bsp/configs/x86_64-linux.config`
@@ -199,7 +199,7 @@ With a rule that copies defaults.config and appends MPN-dependent variables:
   fi |> tup.config
 ```
 
-**Why this works:** `@(MPN_CPU)` is expanded by putup at parse time from the root config. The shell sees a literal string (e.g., `cpu="generic"` or `cpu="x86_64/core2"`). The `${cpu%%/*}` pattern strips the CPU subdir to get the arch. CWD at execution time is source-tree `gcc/gmp/`, so `mpn/$arch/gmp-mparam.h` resolves correctly.
+**Why this works:** `@(MPN_CPU)` is expanded by pup at parse time from the root config. The shell sees a literal string (e.g., `cpu="generic"` or `cpu="x86_64/core2"`). The `${cpu%%/*}` pattern strips the CPU subdir to get the arch. CWD at execution time is source-tree `gcc/gmp/`, so `mpn/$arch/gmp-mparam.h` resolves correctly.
 
 **Step 4: Update gmp/mpn/Tupfile config rule**
 
@@ -216,7 +216,7 @@ With:
 **How this works:**
 - `$(S)` = BSP root (set in root `Tuprules.tup` as `$(TUP_CWD)`)
 - `$(S)/scripts/resolve-mpn.sh` references the config tree's script file
-- putup resolves the input to the correct cross-tree path (`%f` works via PR #11 fix)
+- pup resolves the input to the correct cross-tree path (`%f` works via PR #11 fix)
 - `sh %f` runs the script regardless of execute permissions
 - `@(MPN_CPU)` is expanded at parse time from root config (e.g., `generic`)
 - `.` is the mpn source directory — CWD at execution time is source-tree `gcc/gmp/mpn/`
@@ -240,7 +240,7 @@ git commit -m "bsp: make resolve-mpn a config-generating Tupfile rule
 
 MPN source resolution (generic C vs arch-specific asm) is now driven
 by @(MPN_CPU) in the platform config, read by Tupfile rules during
-putup configure. No more Makefile preprocessing step.
+pup configure. No more Makefile preprocessing step.
 
 Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>"
 ```
@@ -314,8 +314,8 @@ git rm examples/bsp/Makefile.pup
 git commit -m "bsp: remove Makefile.pup, extract download script
 
 The canonical build command is now:
-  putup configure --config configs/x86_64-linux.config -C . -S ../src -B ../build
-  putup -C . -S ../src -B ../build -j\$(nproc)
+  pup configure --config configs/x86_64-linux.config -C . -S ../src -B ../build
+  pup -C . -S ../src -B ../build -j\$(nproc)
 
 Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>"
 ```
@@ -324,7 +324,7 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>"
 
 ### Task 4: Update CI workflow
 
-Replace `make -f Makefile.pup` with direct putup invocations.
+Replace `make -f Makefile.pup` with direct pup invocations.
 
 **Files:**
 - Modify: `.github/workflows/ci.yml:173-196`
@@ -346,16 +346,16 @@ Replace the `Download source` and `Build` steps (lines 186-196):
           name: build-linux
           path: build/
       - name: Fix permissions
-        run: chmod +x build/putup
+        run: chmod +x build/pup
       - name: Download source
         working-directory: examples/bsp
         run: scripts/download-source.sh ../../source-root
       - name: Configure
         working-directory: examples/bsp
-        run: ../../build/putup configure --config configs/x86_64-linux.config -C . -S ../../source-root -B ../../build-gcc
+        run: ../../build/pup configure --config configs/x86_64-linux.config -C . -S ../../source-root -B ../../build-gcc
       - name: Build
         working-directory: examples/bsp
-        run: ../../build/putup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
+        run: ../../build/pup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
       - name: Smoke test cc1
         run: |
           echo 'int main() { return 0; }' > /tmp/test.c
@@ -367,7 +367,7 @@ Replace the `Download source` and `Build` steps (lines 186-196):
 
 ```bash
 git add .github/workflows/ci.yml
-git commit -m "ci: use direct putup commands for BSP build
+git commit -m "ci: use direct pup commands for BSP build
 
 Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>"
 ```
@@ -390,22 +390,22 @@ Replace lines 12-15 (the `make -f Makefile.pup` section):
 ```bash
 cd /path/to/pup/examples/bsp && \
   scripts/download-source.sh ../../source-root && \
-  putup configure --config configs/x86_64-linux.config \
+  pup configure --config configs/x86_64-linux.config \
     -C . -S ../../source-root -B ../../build-gcc && \
-  putup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
+  pup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
 ```
 
 Or step by step:
 
 ```bash
 cd /path/to/pup/examples/bsp && \
-  putup configure --config configs/x86_64-linux.config \
+  pup configure --config configs/x86_64-linux.config \
     -C . -S ../../source-root -B ../../build-gcc
-  putup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
+  pup -C . -S ../../source-root -B ../../build-gcc -j$(nproc)
 ```
 ```
 
-Remove the "Or directly with putup:" paragraph (that IS the primary command now).
+Remove the "Or directly with pup:" paragraph (that IS the primary command now).
 
 **Step 2: Update self-contained library convention section**
 
@@ -448,7 +448,7 @@ gh pr create --title "bsp: eliminate Makefile.pup preprocessing" --body "..."
 
 The `build-gcc-bsp` job is the critical gate. It will:
 1. Download source tarballs via the new `download-source.sh`
-2. Run `putup configure` (which executes config-generating rules including resolve-mpn)
+2. Run `pup configure` (which executes config-generating rules including resolve-mpn)
 3. Build the full GCC + binutils toolchain
 4. Smoke test cc1
 

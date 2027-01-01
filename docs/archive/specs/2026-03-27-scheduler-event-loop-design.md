@@ -144,6 +144,6 @@ The existing test suite covers this:
 - `[keep-going]` tag -- the flaky test that currently hangs becomes the primary regression test
 - `[exec]` tag -- scheduler unit tests (parallel execution, dependencies, cancellation)
 - `[e2e]` tag -- full integration tests that exercise parallel builds
-- Self-host build -- `putup -B build` builds itself using the scheduler
+- Self-host build -- `pup -B build` builds itself using the scheduler
 
 No new tests needed -- the behavior is identical, only the implementation changes.

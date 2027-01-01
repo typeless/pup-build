@@ -95,10 +95,10 @@ srcs-y += src/pup/platform/vm-$(_os_api).cpp
 : foreach $(srcs-y) |> !cxx |> {lib_objs}
 
 # Static library
-: {lib_objs} |> !ar |> libputup.$(_lib)
+: {lib_objs} |> !ar |> libpup.$(_lib)
 
 # Main executable (throw_stubs linked directly, not in library — avoids
-# duplicate symbols when test binary links both libputup.a and libstdc++)
+# duplicate symbols when test binary links both libpup.a and libstdc++)
 : src/pup/main.cpp |> !cxx |> main.$(_obj)
 
 # A dedicated MSVC-style linker (@(LINKER) = link/lld-link, set only by the MSVC
@@ -110,11 +110,11 @@ ifeq (@(LINKER),)
 : src/pup/core/throw_stubs.cpp |> !cxx |> throw_stubs.$(_obj)
 ifeq (@(FREESTANDING),y)
 : src/pup/platform/crt0-linux.cpp |> ^ CXX %f^ @(CXX_CRT0_CMD) |> crt0-linux.$(_obj)
-: {lib_objs} main.$(_obj) throw_stubs.$(_obj) crt0-linux.$(_obj) |> ^ LINK %o^ @(FREESTANDING_LINK_CMD) |> putup$(_exe)
+: {lib_objs} main.$(_obj) throw_stubs.$(_obj) crt0-linux.$(_obj) |> ^ LINK %o^ @(FREESTANDING_LINK_CMD) |> pup$(_exe)
 else
-: {lib_objs} main.$(_obj) throw_stubs.$(_obj) |> !link |> putup$(_exe)
+: {lib_objs} main.$(_obj) throw_stubs.$(_obj) |> !link |> pup$(_exe)
 endif
 else
 : src/pup/core/new_delete.cpp |> !cxx |> new_delete.$(_obj)
-: {lib_objs} main.$(_obj) new_delete.$(_obj) |> !link |> putup$(_exe)
+: {lib_objs} main.$(_obj) new_delete.$(_obj) |> !link |> pup$(_exe)
 endif

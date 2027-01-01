@@ -1,22 +1,22 @@
 # Tupfile Compatibility
 
-Putup uses Tup's Tupfile syntax. This document covers supported features and differences.
+Pup uses Tup's Tupfile syntax. This document covers supported features and differences.
 
 ## Commands
 
-| Tup Command | Putup Equivalent | Status |
+| Tup Command | Pup Equivalent | Status |
 |-------------|----------------|--------|
-| `tup` | `putup` | ✅ Implemented |
-| `tup upd` | `putup` | ✅ Implemented |
-| `tup init` | `putup configure` | ✅ Creates tup.config and initializes project |
-| `tup refactor` | `putup parse` | ✅ Implemented |
-| `tup graph` | `putup show graph` | ✅ Implemented |
-| `tup compiledb` | `putup show compdb` | ✅ Implemented |
+| `tup` | `pup` | ✅ Implemented |
+| `tup upd` | `pup` | ✅ Implemented |
+| `tup init` | `pup configure` | ✅ Creates tup.config and initializes project |
+| `tup refactor` | `pup parse` | ✅ Implemented |
+| `tup graph` | `pup show graph` | ✅ Implemented |
+| `tup compiledb` | `pup show compdb` | ✅ Implemented |
 | `tup monitor` | - | ❌ Not planned (no FUSE) |
 | `tup stop` | - | ❌ Not planned (no monitor) |
 | `tup scan` | - | ❌ Not implemented |
-| `tup variant` | `putup configure -B` | ✅ Creates variant dir + tup.config |
-| `tup generate` | `putup show script` | ✅ Implemented |
+| `tup variant` | `pup configure -B` | ✅ Creates variant dir + tup.config |
+| `tup generate` | `pup show script` | ✅ Implemented |
 | `tup commandline` | - | ❌ Not implemented |
 | `tup todo` | - | ❌ Not implemented |
 | `tup varsed` | - | ❌ Not implemented |
@@ -84,7 +84,7 @@ See [docs/reference.md](docs/reference.md#5-tupfile-syntax) for complete syntax 
 | `include_rules` inheritance | ✅ |
 | Circular dependency detection | ✅ |
 
-Putup fully supports projects with Tupfiles in multiple subdirectories:
+Pup fully supports projects with Tupfiles in multiple subdirectories:
 ```
 project/
 ├── Tuprules.tup        # Shared macros
@@ -116,7 +116,7 @@ line, so it does not accept a note there, and it takes the rest of an `ifdef`, `
 The first assignment operator on a line is the operator, with or without a space before it:
 `a.b+=1` appends to `a.b`, and `include=x` assigns to a variable named `include`. tup looks for
 `+=` anywhere on the line before it looks for `=`, so `V = a+=b` appends `b` to a variable named
-`V = a` there (read from `parser.c`, not run); putup sets `V` to `a+=b`.
+`V = a` there (read from `parser.c`, not run); pup sets `V` to `a+=b`.
 
 A `#` after the start of a line is text in both: in a variable name, an assignment value, an
 include path, and the paths and the command of a rule.
@@ -124,14 +124,14 @@ include path, and the paths and the command of a rule.
 `ifeq`/`ifneq` read the text written on each side without the whitespace at its ends, so
 `ifeq (foo, foo)` is true. tup prunes no whitespace: there `ifeq (foo, foo)` is false and only
 `ifeq (foo,foo)` is true. A Tupfile that relies on a space to make two sides differ takes the
-other branch in putup. The value of a `$()` or `@()` reference is compared as it is.
+other branch in pup. The value of a `$()` or `@()` reference is compared as it is.
 
 `ifeq(a,b)`, with no space or with a tab before the `(`, is accepted. tup matches `ifeq ` with
 one space: it reports a syntax error on that line, or skips the line inside a false branch.
 
 `include` processes a file at most once **per conditional context**:
 
-| Case | Tup | Putup |
+| Case | Tup | Pup |
 |------|-----|-------|
 | Same file included twice in the same context | Parses twice (duplicate rules fail) | Second include deduplicated |
 | One file included by two paths (a symlink) | Reads it by each path | Reads it by each path: the include-once set names a file by the path the `include` spells |
@@ -149,15 +149,15 @@ consumers in that same build; tup leaves them stale.
 
 ### Change Detection
 
-| Aspect | Tup | Putup |
+| Aspect | Tup | Pup |
 |--------|-----|-----|
 | Primary method | FUSE interception | Index comparison |
 | Fallback | mtime | size → mtime (hash-skip cache) → SHA-256 |
 | Implicit deps | Automatic via FUSE | Auto-generated `gcc -M` dep-scan (`-MD` optional) |
 
-Putup's change detection algorithm:
+Pup's change detection algorithm:
 1. If the size differs from the index → rebuild
-2. If size **and** mtime both match the index → unchanged (mtime is a stat cache that lets putup skip hashing)
+2. If size **and** mtime both match the index → unchanged (mtime is a stat cache that lets pup skip hashing)
 3. Otherwise compute SHA-256 → rebuild only if the content hash differs
 
 A bare `touch` (mtime changes, content unchanged) does **not** trigger a rebuild.
@@ -166,7 +166,7 @@ A bare `touch` (mtime changes, content unchanged) does **not** trigger a rebuild
 
 Tup uses FUSE to intercept file accesses and automatically discover dependencies.
 
-Putup auto-generates dep-scan rules for recognized C/C++ compile commands by default (`PUP_IMPLICIT_DEPS`, enabled) — `gcc -M` for GNU-driver compilers, `clang-cl /clang:-M` for the MSVC driver — so header dependencies are discovered without extra flags. Adding `-MD` is a recommended alternative that has the compiler emit `.d` files during compilation:
+Pup auto-generates dep-scan rules for recognized C/C++ compile commands by default (`PUP_IMPLICIT_DEPS`, enabled) — `gcc -M` for GNU-driver compilers, `clang-cl /clang:-M` for the MSVC driver — so header dependencies are discovered without extra flags. Adding `-MD` is a recommended alternative that has the compiler emit `.d` files during compilation:
 
 ```tup
 # Generate foo.d alongside foo.o
@@ -177,13 +177,13 @@ CFLAGS += -MD
 Under `clang-cl`, `-MD`/`/MD` select the CRT rather than depfiles; the depfile
 spelling is `/clang:-MD /clang:-MF%o.d`. The `-MF` part is required — a bare
 `/clang:-MD` writes the depfile to the working directory instead of beside the
-object, so putup keeps scanning that command itself.
+object, so pup keeps scanning that command itself.
 
-Putup tracks **all headers** including system headers (`/usr/include/*`).
+Pup tracks **all headers** including system headers (`/usr/include/*`).
 
 ### Database Format
 
-| Aspect | Tup | Putup |
+| Aspect | Tup | Pup |
 |--------|-----|-----|
 | Format | SQLite database | Binary index file |
 | Location | `.tup/db` | `.pup/index` |
@@ -192,7 +192,7 @@ Putup tracks **all headers** including system headers (`/usr/include/*`).
 ### Directory Structure
 
 ```
-# Tup                    # Putup
+# Tup                    # Pup
 .tup/                    .pup/
 ├── db                   └── index
 ├── object/
@@ -204,8 +204,8 @@ Putup tracks **all headers** including system headers (`/usr/include/*`).
 ### Basic Migration
 
 1. Most Tupfiles work unchanged
-2. Replace `tup` with `putup` in scripts
-3. Optionally add `-MD` to compiler flags — putup auto-generates dep-scan rules, so header tracking works without it
+2. Replace `tup` with `pup` in scripts
+3. Optionally add `-MD` to compiler flags — pup auto-generates dep-scan rules, so header tracking works without it
 
 ### Feature Workarounds
 
@@ -221,29 +221,29 @@ Workaround: Run the script manually before building, or use a rule:
 : generate-sources.sh |> ./generate-sources.sh |> generated.c
 ```
 
-## Putup-Specific Features
+## Pup-Specific Features
 
-Features in putup that extend beyond tup:
+Features in pup that extend beyond tup:
 
 | Feature | Description |
 |---------|-------------|
 | **Conditional assignments** | `?=` (soft set) and `??=` (weak set) operators |
-| **Path-based variants** | `putup build-debug` instead of `putup -B build-debug` |
-| **Scoped builds** | `putup build-debug/src/lib` builds only that subdirectory |
-| **Single output targets** | `putup build-debug/src/lib/foo.o` rebuilds one specific output |
-| **Glob patterns** | `putup 'build-*'` matches multiple variants |
-| **Multi-variant parallel** | `putup -B build-debug -B build-release` or `putup build-debug build-release` |
-| **Explicit variant selection** | Build directories are never adopted by scanning; running `putup` from inside a build dir selects it, otherwise selection is explicit (candidates are listed as hints on error) |
+| **Path-based variants** | `pup build-debug` instead of `pup -B build-debug` |
+| **Scoped builds** | `pup build-debug/src/lib` builds only that subdirectory |
+| **Single output targets** | `pup build-debug/src/lib/foo.o` rebuilds one specific output |
+| **Glob patterns** | `pup 'build-*'` matches multiple variants |
+| **Multi-variant parallel** | `pup -B build-debug -B build-release` or `pup build-debug build-release` |
+| **Explicit variant selection** | Build directories are never adopted by scanning; running `pup` from inside a build dir selects it, otherwise selection is explicit (candidates are listed as hints on error) |
 | **Variant output prefix** | Output lines are prefixed with `[variant-name]` |
-| **Show formats** | `putup show graph\|script\|compdb\|var\|instructions\|index` for different output formats |
+| **Show formats** | `pup show graph\|script\|compdb\|var\|instructions\|index` for different output formats |
 | **Content-based hashing** | SHA-256 for precise change detection beyond mtime |
 | **Tracked tools** | `CONFIG_TRACKED_TOOLS` folds tool binaries' (path, size, mtime) into command identity — toolchain upgrades trigger rebuilds |
 | **Scoped tup.config** | Per-subdirectory configs: every `tup.config` from the output root down to the Tupfile's directory is merged, and a parent overrides a child |
-| **Configure command** | `putup configure` runs config rules and ensures `tup.config` exists |
+| **Configure command** | `pup configure` runs config rules and ensures `tup.config` exists |
 
 ## Reporting Issues
 
-If you find a Tupfile that works with tup but not putup:
+If you find a Tupfile that works with tup but not pup:
 
 1. Minimize the reproducer
 2. Check if the feature is listed as "not implemented"

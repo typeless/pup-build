@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Putup authors
+// Copyright (c) 2024 Pup authors
 
 #pragma once
 
@@ -20,7 +20,7 @@ auto is_compiler_wrapper(std::string_view name) -> bool;
 [[nodiscard]]
 auto has_shell_special(std::string_view flag) -> bool;
 
-/// The shell a scan command will be handed to: putup spawns commands through
+/// The shell a scan command will be handed to: pup spawns commands through
 /// `sh -c` on POSIX and `cmd.exe /c` on Windows, which share no quoting syntax.
 enum class QuoteStyle {
     Posix,
@@ -57,13 +57,13 @@ auto is_flag_barrier(std::string_view word) -> bool;
 
 /// True for a leading `NAME=VALUE` word the scan keeps in front of the compiler, so the scan
 /// preprocesses under the environment the compile did. A value carrying shell syntax is not one:
-/// `FOO=$(id)` would be evaluated a second time, and `FOO=1;` ends the assignment where putup's
+/// `FOO=$(id)` would be evaluated a second time, and `FOO=1;` ends the assignment where pup's
 /// whitespace split did not.
 [[nodiscard]]
 auto is_env_assignment_word(std::string_view word) -> bool;
 
 /// True for an invocation a scan may step over: one that runs nothing, or one running a program
-/// that only writes to its output stream, no word of which carries shell syntax putup's whitespace
+/// that only writes to its output stream, no word of which carries shell syntax pup's whitespace
 /// split left unresolved. Such an invocation changes neither the directory nor the environment nor
 /// any file a later compile reads, so it need not be reproduced.
 [[nodiscard]]

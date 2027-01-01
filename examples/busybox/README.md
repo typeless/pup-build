@@ -1,6 +1,6 @@
 # Busybox
 
-Build [Busybox](https://busybox.net/) using putup.
+Build [Busybox](https://busybox.net/) using pup.
 
 ## Quick Start
 
@@ -10,15 +10,15 @@ wget https://busybox.net/downloads/busybox-1.38.0.tar.bz2
 tar xjf busybox-1.38.0.tar.bz2
 
 # 2. Build (generates .config automatically from defconfig)
-putup -S busybox-1.38.0 -B build
+pup -S busybox-1.38.0 -B build
 ```
 
 Or with a specific configuration:
 
 ```bash
 # Android config
-CONFIG=android_defconfig putup configure -S busybox-1.38.0 -B build-android
-putup -S busybox-1.38.0 -B build-android
+CONFIG=android_defconfig pup configure -S busybox-1.38.0 -B build-android
+pup -S busybox-1.38.0 -B build-android
 ```
 
 ## Multi-Variant Builds
@@ -26,16 +26,16 @@ putup -S busybox-1.38.0 -B build-android
 Build multiple configurations in parallel:
 
 ```bash
-CONFIG=android_defconfig putup configure -S busybox-1.38.0 -B build-android
-CONFIG=freebsd_defconfig putup configure -S busybox-1.38.0 -B build-freebsd
-putup build-android build-freebsd -j$(nproc)
+CONFIG=android_defconfig pup configure -S busybox-1.38.0 -B build-android
+CONFIG=freebsd_defconfig pup configure -S busybox-1.38.0 -B build-freebsd
+pup build-android build-freebsd -j$(nproc)
 ```
 
 ## Files
 
 | File | Purpose |
 |------|---------|
-| `Makefile.pup` | Make wrapper for putup commands |
+| `Makefile.pup` | Make wrapper for pup commands |
 | `Tuprules.tup` | Compiler flags and macros |
 | `Tupfile` | Config generation + source compilation rules |
 | `scripts/kconfig/Tupfile` | Builds kconfig conf tool |
@@ -64,8 +64,8 @@ The build generates these headers from `.config`:
 - Requires: gcc, bzip2, od (for embedded scripts)
 - If the build fails with TC errors (missing kernel headers), use `notc_defconfig`:
   ```bash
-  CONFIG=notc_defconfig putup configure -S busybox-1.38.0 -B build
-  putup -S busybox-1.38.0 -B build
+  CONFIG=notc_defconfig pup configure -S busybox-1.38.0 -B build
+  pup -S busybox-1.38.0 -B build
   ```
 - **With implicit dependency scanning (the default)**: Pass CONFIG in both configure and build phases.
   Implicit deps re-parses Tupfiles after discovering dependencies, and CONFIG must

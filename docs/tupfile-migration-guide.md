@@ -209,7 +209,7 @@ For projects with code generation (config headers, table generators):
 
 ### Automated Conversion
 
-The `putup:migrate-makefile` skill/command (`plugins/putup/commands/migrate-makefile.md`)
+The `pup:migrate-makefile` skill/command (`plugins/pup/commands/migrate-makefile.md`)
 drives Make/Kbuild → Tupfile migration. It:
 - Parses `lib-y +=` and `lib-$(CONFIG_X) +=` patterns
 - Outputs `srcs +=` and `srcs-@(X) +=`
@@ -252,7 +252,7 @@ Tup detects cycles. If you see cycle errors:
 ```bash
 # Clean build
 rm -rf .pup **/*.o **/*.a output_binary
-putup
+pup
 
 # Verify binary works
 ./output_binary --help
