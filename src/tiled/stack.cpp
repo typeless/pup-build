@@ -35,12 +35,18 @@ Stack::Stack(Tile tile)
 {
 }
 
+Stack::Stack(Stack&& other) noexcept
+    : tile_(std::move(other.tile_))
+    , cursor_(std::exchange(other.cursor_, *StackCursor::make(0, 1)))
+{
+}
+
 auto Stack::push(std::size_t bytes, std::size_t align) -> void*
 {
     auto const committed_before = cursor_.committed();
     auto const offset = cursor_.push(bytes, align);
     if (!offset) {
-        fail("tiled: stack push refused: the tile is exhausted, or the alignment is not a power of two");
+        fail("tiled: stack push refused: the tile is exhausted, or the alignment is not a power of two up to the tile's size");
     }
     auto const committed_after = cursor_.committed();
     if (committed_after > committed_before) {

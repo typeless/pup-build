@@ -82,7 +82,7 @@ auto random_record(std::mt19937& rng) -> Expected
     return record;
 }
 
-auto build(Store& store, Expected const& record) -> tiled::RecordId
+auto build(Store& store, Expected const& record) -> Store::RecordId
 {
     auto ids = store.open(record.head);
     for (auto id : record.ids) {
@@ -110,6 +110,9 @@ concept Closes = requires(Builder b) { std::move(b).close(); };
 template<typename Builder>
 concept ClosesFromLvalue = requires(Builder b) { b.close(); };
 
+template<typename S, typename Id>
+concept Views = requires(S const& store, Id id) { store.view(id); };
+
 template<typename H, typename... E>
 concept Storable = requires { typename tiled::PackedStore<H, E...>; };
 
@@ -122,7 +125,7 @@ TEST_CASE("A packed record reads back the head and every sequence it was built w
         auto rng = std::mt19937 { seed };
         auto store = fresh_store();
         auto expected = std::vector<Expected> {};
-        auto ids = std::vector<tiled::RecordId> {};
+        auto ids = std::vector<Store::RecordId> {};
         auto const record_count = 1 + (rng() % 12);
         for (auto i = 0U; i < record_count; ++i) {
             expected.push_back(random_record(rng));
@@ -230,4 +233,20 @@ TEST_CASE("A packed store takes only parts without padding", "[tiled][packed]")
     STATIC_REQUIRE_FALSE(Storable<Padded, std::uint32_t>);
     STATIC_REQUIRE_FALSE(Storable<Head, Padded>);
     STATIC_REQUIRE_FALSE(Storable<Head>);
+}
+
+TEST_CASE("A packed store takes only ids that its own type made", "[tiled][packed]")
+{
+    using Other = tiled::PackedStore<Head, std::uint32_t>;
+
+    STATIC_REQUIRE(Views<Store, Store::RecordId>);
+    STATIC_REQUIRE_FALSE(Views<Store, Other::RecordId>);
+    STATIC_REQUIRE_FALSE(Views<Store, std::uint32_t>);
+}
+
+TEST_CASE("A packed store stays where its open builders point", "[tiled][packed]")
+{
+    REQUIRE_FALSE(std::is_move_constructible_v<Store>);
+    REQUIRE_FALSE(std::is_copy_constructible_v<Store>);
+    REQUIRE_FALSE(std::is_move_assignable_v<Store>);
 }

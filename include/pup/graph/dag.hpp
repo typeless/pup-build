@@ -102,9 +102,11 @@ struct InactiveDeclaration {
 
 /// Build graph - DAG of nodes and edges (plain data struct)
 struct Graph {
+    Graph();
+
     StableVec<FileNode> files; ///< Files, directories, groups (non-command nodes)
     CommandStore commands { mem::process_pool(), COMMAND_STORE_LOG2 };
-    Vec<std::optional<tiled::RecordId>> command_slots { std::nullopt };
+    Vec<std::optional<CommandStore::RecordId>> command_slots { std::nullopt };
     StableVec<ConditionNode> conditions; ///< Condition nodes
     Vec<Edge> edges;                     ///< Central edge storage (single source of truth)
 
@@ -262,7 +264,7 @@ private:
 
 class CommandRange {
 public:
-    using Slots = std::span<std::optional<tiled::RecordId> const>;
+    using Slots = std::span<std::optional<CommandStore::RecordId> const>;
 
     class Iterator {
     public:

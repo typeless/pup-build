@@ -33,7 +33,7 @@ auto StackCursor::make(std::uint64_t reserved, std::uint64_t page) -> std::optio
 
 auto StackCursor::push(std::uint64_t bytes, std::uint64_t align) -> std::optional<std::uint64_t>
 {
-    if (align == 0 || (align & (align - 1)) != 0) {
+    if (align == 0 || (align & (align - 1)) != 0 || align > reserved_) {
         return std::nullopt;
     }
     auto const misalignment = top_ & (align - 1);

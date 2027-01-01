@@ -31,30 +31,30 @@ auto get_file_node(Graph& graph, NodeId id) -> FileNode*;
 auto get_condition_node(Graph const& graph, NodeId id) -> ConditionNode const*;
 auto get_condition_node(Graph& graph, NodeId id) -> ConditionNode*;
 
-auto make_graph() -> Graph
+Graph::Graph()
 {
-    auto graph = Graph {};
-
-    graph.files.resize(2);
-    graph.files[0] = FileNode {
+    files.resize(2);
+    files[0] = FileNode {
         .id = SOURCE_ROOT_ID,
         .type = NodeType::Directory,
         .name = StringId::Empty,
         .parent_dir = SOURCE_ROOT_ID,
         .path_id = PathId::SourceRoot,
     };
-    graph.files[1] = FileNode {
+    files[1] = FileNode {
         .id = BUILD_ROOT_ID,
         .type = NodeType::Directory,
         .name = StringId::Empty,
         .parent_dir = SOURCE_ROOT_ID,
         .path_id = PathId::BuildRoot,
     };
-    graph.path_to_node.insert(to_underlying(PathId::SourceRoot), SOURCE_ROOT_ID);
-    graph.path_to_node.insert(to_underlying(PathId::BuildRoot), SOURCE_ROOT_ID);
-    graph.next_file_id = 2;
+    path_to_node.insert(to_underlying(PathId::SourceRoot), SOURCE_ROOT_ID);
+    path_to_node.insert(to_underlying(PathId::BuildRoot), SOURCE_ROOT_ID);
+}
 
-    return graph;
+auto make_graph() -> Graph
+{
+    return Graph {};
 }
 
 auto find_file(Graph const& graph, NodeId id) -> std::optional<FileId>
