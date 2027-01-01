@@ -142,11 +142,16 @@ auto round_up_to_page(std::size_t bytes) -> std::size_t
 }
 
 [[gnu::noinline]]
-auto acquire_tile(std::size_t size) -> void*
+auto acquire_tile(std::size_t size, std::size_t align) -> void*
 {
-    auto const offset = process_pool().acquire(tile_log2_for(size));
+    auto const log2 = tile_log2_for(size);
+    auto const offset = process_pool().acquire(log2);
     if (!offset) {
         platform::write_to(platform::Stream::Err, "fatal: the pool has no free tile for a spilled allocation\n");
+        std::abort();
+    }
+    if (!std::has_single_bit(align) || align > std::size_t { 1 } << log2) {
+        platform::write_to(platform::Stream::Err, "fatal: a spilled allocation's alignment is not a power of two up to its tile's size\n");
         std::abort();
     }
     auto* const base = reinterpret_cast<char*>(memory_layout.base + *offset);
@@ -157,7 +162,7 @@ auto acquire_tile(std::size_t size) -> void*
 [[gnu::noinline]]
 auto extend_tile(void* p, std::size_t old_size, std::size_t new_size) -> bool
 {
-    if (new_size > std::size_t { 1 } << tile_log2_for(old_size)) {
+    if (tile_log2_for(new_size) != tile_log2_for(old_size)) {
         return false;
     }
     auto const committed = round_up_to_page(old_size);
@@ -188,7 +193,7 @@ auto bump_alloc(std::size_t size, std::size_t align) -> void*
         record_site(__builtin_return_address(0), size);
     }
     if (size >= SPILL_BYTES) {
-        return acquire_tile(size);
+        return acquire_tile(size, align);
     }
     return heap().push(size, align);
 }

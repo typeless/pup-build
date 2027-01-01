@@ -8,6 +8,7 @@
 #include "tiled/stack.hpp"
 #include "tiled/tile.hpp"
 
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cstddef>
@@ -225,8 +226,8 @@ public:
             }
             auto const held = claimed_ - record_;
             auto const needed = top_ + bytes - record_;
-            auto const doubled = held * 2 > MIN_CLAIM ? held * 2 : MIN_CLAIM;
-            auto const wanted = doubled > needed ? doubled : needed;
+            auto const doubled = std::min(std::max(held * 2, MIN_CLAIM), stack_->reserved() - record_);
+            auto const wanted = std::max(doubled, needed);
             if (!stack_->extend_top(base_ + record_, held, wanted)) {
                 fatal(INTERRUPTED.data(), INTERRUPTED.size());
             }

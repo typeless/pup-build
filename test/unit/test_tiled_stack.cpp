@@ -11,7 +11,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <random>
 #include <utility>
+#include <vector>
 
 using tiled::Stack;
 using tiled::Tile;
@@ -154,3 +156,50 @@ TEST_CASE("A moved-from Stack reaches no tile", "[tiled][stack]")
 }
 
 // NOLINTEND(bugprone-use-after-move)
+
+TEST_CASE("Stack keeps the bytes of every live block over random sequences", "[tiled][stack]")
+{
+    struct Block {
+        std::byte* at;
+        std::size_t bytes;
+        std::byte fill;
+    };
+    auto rng = std::mt19937 { 20270101 };
+    auto stack = fresh_stack();
+    auto blocks = std::vector<Block> {};
+    auto const pages = [&] { return 1 + (rng() % (3 * tiled::page_size())); };
+
+    for (auto step = 0; step < 4000; ++step) {
+        auto const choice = blocks.empty() ? 0 : rng() % 6;
+        if (choice <= 1 && blocks.size() < 64) {
+            auto const bytes = pages();
+            auto const align = std::size_t { 1 } << (rng() % 13);
+            auto* const at = static_cast<std::byte*>(stack.push(bytes, align));
+            REQUIRE(reinterpret_cast<std::uintptr_t>(at) % align == 0);
+            blocks.push_back({ at, bytes, static_cast<std::byte>(rng()) });
+            std::memset(at, static_cast<int>(blocks.back().fill), bytes);
+        } else if (choice == 2) {
+            auto const bytes = pages();
+            auto& top = blocks.back();
+            auto const ends_at_top = top.at + top.bytes == static_cast<std::byte*>(stack.base()) + stack.top();
+            REQUIRE(stack.extend_top(top.at, top.bytes, bytes) == ends_at_top);
+            if (ends_at_top) {
+                top.bytes = bytes;
+                std::memset(top.at, static_cast<int>(top.fill), bytes);
+            }
+        } else if (choice == 3 && blocks.size() > 1) {
+            auto const& under = blocks[blocks.size() - 2];
+            REQUIRE_FALSE(stack.extend_top(under.at, under.bytes, under.bytes + 1));
+            stack.pop_top(under.at, under.bytes);
+        } else if (choice == 4) {
+            stack.decommit_above(0);
+        } else if (!blocks.empty()) {
+            stack.pop_top(blocks.back().at, blocks.back().bytes);
+            blocks.pop_back();
+        }
+        for (auto const& block : blocks) {
+            REQUIRE(block.at[0] == block.fill);
+            REQUIRE(block.at[block.bytes - 1] == block.fill);
+        }
+    }
+}
