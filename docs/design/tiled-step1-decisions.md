@@ -43,7 +43,7 @@ Removed, with the attorney's reason (rounds 10 and 11):
 
 Kept and cleared: both `make` factories returning `optional` (validate once at construction; the pure core cannot call `fatal`), `acquire -> optional`, `release -> bool`, public constexpr `metadata_bytes` (sizes the static array at compile time), the `Pool` move constructor (`make` returns `optional<Pool>`; a move clears the source's metadata pointer, so a move does not leave two objects writing one array; two `make` calls over one span still do, and no test observes the clearing, because the only operations on a moved-from `Pool` dereference the null pointer).
 
-Residual: a moved-from `Pool` holds a null metadata pointer, and `acquire` and `release` on it are not refused. Step 2 decides how `SpaceStorage` holds the `Pool`; if it never moves one after `make`, the residual has no call site.
+Residual: a moved-from `Pool` holds a null metadata pointer, and `acquire` and `release` on it are not refused. Step 2 decides how `SpaceStorage` holds the `Pool`; if it never moves one after `make`, the residual has no call site. Closed 2027-01-01: a move empties the source's size range, so both are refused ([tiled-contract.md](tiled-contract.md)).
 
 ## Behaviours
 

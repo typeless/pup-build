@@ -34,6 +34,7 @@ make bootstrap    # Regenerate the committed bootstrap-*.sh scripts
 make spec-check   # Verify spec/requirements against the test suite
 make layers       # Check that each layer includes only the layers below it
 make placement    # Check that each allocation site follows the memory placement model
+make tiled-standalone  # Build and run the tiled tests without pup, under ASan and UBSan
 make check        # Full CI: format-check + layers + placement + spec-check + test
 make clean        # Clean build artifacts
 make distclean    # Full reset: remove build/
